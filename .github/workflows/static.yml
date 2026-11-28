@@ -43,6 +43,10 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+      # The Pages artifact can take a few seconds to appear in the Actions artifact API.
+      # Wait for metadata propagation before deploy-pages queries the run artifacts.
+      - name: Wait for Pages artifact registration
+        run: sleep 15
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
