@@ -4,7 +4,7 @@ const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('')
 const sha = async (s) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s))));
 const now = () => Math.floor(Date.now() / 1000);
 const AV = Array.from({ length: 16 }, (_, i) => 'a' + (i + 1));
-const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 символ, без похожих I L O 0 1
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 32 символа, без похожих I L O 0 1
 const NICK_MC = /^[A-Za-z0-9_]{3,16}$/;
 const NICK_SITE = /^[\p{L}\p{N} _.\-]{2,24}$/u;
 const CODE_RE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -12,7 +12,14 @@ const CODE_TTL = 300; // секунд
 
 function newCode() {
   const out = [];
-  while (out.length < 8) for (const x of crypto.getRandomValues(new Uint8Array(32))) if (x < 248 && out.length < 8) out.push(ALPHA[x % 31]);
+  // Отбрасываем значения выше наибольшего кратного длине алфавита,
+  // чтобы все символы имели одинаковую вероятность.
+  const limit = 256 - (256 % ALPHA.length);
+  while (out.length < 8) {
+    for (const x of crypto.getRandomValues(new Uint8Array(32))) {
+      if (x < limit && out.length < 8) out.push(ALPHA[x % ALPHA.length]);
+    }
+  }
   return out.slice(0, 4).join('') + '-' + out.slice(4).join('');
 }
 function safeEq(a, b) {
