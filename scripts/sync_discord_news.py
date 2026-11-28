@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "discord-news.json"
-CHANNEL_ID = os.environ.get("DISCORD_NEWS_CHANNEL_ID", "").strip() or "1486375854006206494"
+CHANNEL_ID = os.environ.get("DISCORD_NEWS_CHANNEL_ID", "1486375854006206494")
 TOKEN = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
 API = "https://discord.com/api/v10"
 

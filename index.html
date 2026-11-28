@@ -73,15 +73,19 @@
     .network-address p{color:#8993a1;margin:13px 0 0;font-size:14px}
     @media(max-width:700px){.network-address{padding:18px}.network-address .ip{justify-content:center}}
     .copy{border:0;background:#1c2530;color:#fff;border-radius:8px;padding:7px 10px;cursor:pointer}
-    .community-links{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .community-link{display:flex;align-items:center;gap:13px;padding:20px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:linear-gradient(145deg,#111720,#0b0f15);transition:transform .2s,border-color .2s}
-    .community-link:hover{transform:translateY(-3px);border-color:var(--accent)}
-    .community-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:rgba(168,85,247,.14);font-size:22px}
-    .community-link strong,.community-link small{display:block}
-    .community-link strong{font-size:16px;color:#f3f4f6}
-    .community-link small{font-size:12px;line-height:1.45;color:#929baa;margin-top:4px}
-    .community-arrow{margin-left:auto;color:var(--accent);font-size:20px}
-    @media(max-width:800px){.community-links{grid-template-columns:1fr}}
+    .creator{display:grid;grid-template-columns:1fr 1.5fr;gap:30px;align-items:center}
+    .creator-box{padding:38px;border-radius:26px;background:linear-gradient(145deg,#101720,#0b0f14);
+      border:1px solid rgba(255,255,255,.08)}
+    .avatar{width:110px;height:110px;border-radius:28px;display:grid;place-items:center;font-size:45px;
+      font-weight:900;background:linear-gradient(135deg,#a855f7,#8b5cf6);margin-bottom:22px;color:#160923}
+    .creator h2{font-size:40px}.creator h2 span{color:#a855f7}.creator p{color:#99a2af;margin:12px 0 25px}
+    .socials{display:flex;flex-wrap:wrap;gap:10px}
+    .social{padding:12px 15px;border-radius:11px;background:#151c26;border:1px solid rgba(255,255,255,.08);font-weight:700}
+    .social:hover{border-color:#a855f7}
+    .social.youtube:hover{border-color:#ff4b4b}.social.twitch:hover{border-color:#a970ff}
+    .social.telegram:hover{border-color:#31a8e0}.social.discord:hover{border-color:#7289da}
+
+
     .leader-tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:24px}
     .leader-tab{border:1px solid rgba(255,255,255,.09);background:#10161f;color:#aeb7c3;padding:11px 18px;
       border-radius:11px;cursor:pointer;font-weight:800}
@@ -97,6 +101,18 @@
     .player{font-weight:800}.stat{color:#c4b5fd;font-family:monospace}
     .leader-note{text-align:center;color:#778190;font-size:13px;margin-top:16px}
 
+    .media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .media-card{overflow:hidden;border-radius:22px;background:linear-gradient(145deg,#111720,#0b0f15);border:1px solid rgba(255,255,255,.08);transition:.2s}
+    .media-card:hover{transform:translateY(-3px);border-color:rgba(168,85,247,.35)}
+    .media-preview{height:190px;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 45%,rgba(168,85,247,.18),transparent 45%),#090d13}
+    .live-preview{background:radial-gradient(circle at 50% 45%,rgba(255,65,65,.2),transparent 45%),#090d13}
+    .youtube-preview{background:radial-gradient(circle at 50% 45%,rgba(255,55,55,.18),transparent 45%),#090d13}
+    .archive-preview{background:radial-gradient(circle at 50% 45%,rgba(114,137,218,.2),transparent 45%),#090d13}
+    .media-icon{font-size:54px;opacity:.9}.live-badge,.video-badge,.archive-badge{position:absolute;top:14px;left:14px;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:900;background:#191f28;color:#fff}.live-badge{background:#d63c3c}.video-badge{background:#b52c2c}.archive-badge{background:#39436a}
+    .media-body{padding:24px}.media-meta{font-size:11px;letter-spacing:.08em;color:#a855f7;font-weight:900}.media-body h3{font-size:23px;margin:7px 0}.media-body p{color:#929baa;margin:8px 0 18px}.media-btn{width:100%;text-align:center;display:block}
+    .media-tab{border:1px solid rgba(255,255,255,.09);background:#10161f;color:#aeb7c3;padding:11px 18px;border-radius:11px;cursor:pointer;font-weight:800}.media-tab.active{background:#a855f7;color:#160923;border-color:#a855f7}
+    .media-card.hidden{display:none}.media-creators{margin-top:22px}.media-creator-card{display:flex;align-items:center;gap:18px;padding:24px;border-radius:20px;background:#0d1219;border:1px solid rgba(255,255,255,.08)}.creator-mini-avatar{width:70px;height:70px;flex:0 0 70px;border-radius:18px;display:grid;place-items:center;font-weight:900;font-size:25px;background:linear-gradient(135deg,#a855f7,#8b5cf6);color:#160923}.media-creator-card h3{font-size:24px}.media-creator-card p{color:#929baa;margin:5px 0 12px}.media-note{text-align:center;color:#778190;font-size:13px;margin-top:20px}
+    @media(max-width:800px){.media-grid{grid-template-columns:1fr}.media-creator-card{align-items:flex-start}}
     .recruit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
     .recruit-card{position:relative;padding:28px;border-radius:22px;background:linear-gradient(145deg,#111720,#0b0f15);border:1px solid rgba(255,255,255,.08);overflow:hidden}
     .recruit-card:hover{border-color:rgba(168,85,247,.4);transform:translateY(-2px)}
@@ -113,8 +129,8 @@
     footer{border-top:1px solid rgba(255,255,255,.08);padding:35px 0;color:#7f8997}
     footer .container{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     @media(max-width:800px){
-      .navlinks{display:none}.servers,.news{grid-template-columns:1fr}
-      .hero{min-height:680px}
+      .navlinks{display:none}.servers,.news,.creator{grid-template-columns:1fr}
+      .hero{min-height:680px}.creator h2{font-size:32px}
     }
 .auth-message{min-height:20px;font-size:13px;color:var(--muted)}
 .auth-message.ok{color:var(--green)}.auth-message.err{color:var(--red)}
@@ -224,7 +240,7 @@ body[data-theme="forest"]{--green:#76d66f;--cyan:#8acb8a;--red:#e97c76;--gold:#c
 <style id="pristal-polish">
 :root{scroll-padding-top:90px} body{overflow-x:hidden} ::selection{background:#e9d5ff;color:#101511}
 header{position:sticky;top:0;z-index:100;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-nav a,.btn,.copy,.leader-tab,.theme-open,.theme-item{transition:transform .22s ease,box-shadow .22s ease,background .22s ease,border-color .22s ease}
+nav a,.btn,.copy,.leader-tab,.media-tab,.theme-open,.theme-item{transition:transform .22s ease,box-shadow .22s ease,background .22s ease,border-color .22s ease}
 nav a:hover,.btn:hover,.copy:hover,.theme-open:hover,.theme-item:hover{transform:translateY(-2px)}
 .card,.creator,.shop-banner,.promo-card,.auth-card,.leader-panel{border:1px solid rgba(216,180,254,.15);box-shadow:0 14px 40px rgba(0,0,0,.16);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
 .card:hover,.promo-card:hover{transform:translateY(-5px);border-color:rgba(156,255,181,.45);box-shadow:0 20px 48px rgba(0,0,0,.26)}
@@ -248,14 +264,15 @@ body[data-theme="rose"]{--accent:#ff8fb1}body[data-theme="blue"]{--accent:#78a9f
 body[data-theme="sunset"]{--accent:#ffb86b}body[data-theme="mono"]{--accent:#e8edf2}
 body[data-theme="darkpink"]{--accent:#ff6ccf}body[data-theme="ice"]{--accent:#7fffd4}
 body[data-theme="forest"]{--accent:#76d66f}
-.logo span,h1 span,.news .card small,.recruit-info strong,.recruit-list li:before,.discord-news-open,.discord-news-content a{color:var(--accent)}
+.logo span,h1 span,.creator h2 span,.media-meta,.news .card small,.recruit-info strong,.recruit-list li:before,.discord-news-open,.discord-news-content a{color:var(--accent)}
 h1 span{text-shadow:0 0 35px color-mix(in srgb,var(--accent) 30%,transparent)}
-.btn.primary,.leader-tab.active{background:var(--accent);border-color:var(--accent);color:#160923}
+.btn.primary,.media-tab.active,.leader-tab.active{background:var(--accent);border-color:var(--accent);color:#160923}
+.avatar,.creator-mini-avatar{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#000))}
 .dot{background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .status,.badge{color:color-mix(in srgb,var(--accent) 70%,#fff)}
 .badge{border-color:color-mix(in srgb,var(--accent) 35%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .card:after{background:var(--accent)}
-.btn:hover,.card:hover,.recruit-card:hover,.theme-item.active{border-color:var(--accent)}
+.btn:hover,.social:hover,.card:hover,.recruit-card:hover,.media-card:hover,.theme-item.active{border-color:var(--accent)}
 .network-address{border-color:color-mix(in srgb,var(--accent) 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,transparent),rgba(11,15,21,.96))}
 .hero{background:radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 38%),radial-gradient(circle at 15% 80%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 30%)}
 .news .anarchy-announcement{border-color:color-mix(in srgb,var(--accent) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,transparent),rgba(15,12,26,.95))}
@@ -313,7 +330,8 @@ body #pristalTop{right:18px;bottom:76px}
         <a href="#servers">Сервера</a>
         <a href="about.html">О нас</a>
         <a href="donate.html">Донаты</a>
-        <a href="#community">Сообщество</a>
+        <a href="#creator">Создатель</a>
+        <a href="#media">Медийки</a>
         <a href="#recruitment">Набор</a>
         <a href="#news">Новости</a>
         <a href="#participants">Участники</a>
@@ -333,7 +351,7 @@ body #pristalTop{right:18px;bottom:76px}
       <p>Сеть Minecraft серверов с разными стилями игры. Выбирай свой режим, заходи и начинай приключение.</p>
       <div class="buttons">
         <a class="btn primary" href="#servers">Выбрать сервер</a>
-        <a class="btn" href="#community">Наше сообщество</a>
+        <a class="btn" href="#creator">Создатель Pristal</a>
       </div>
     </div>
   </section>
@@ -372,29 +390,105 @@ body #pristalTop{right:18px;bottom:76px}
     </div>
   </section>
 
-  <section id="community">
+  <section id="creator">
+    <div class="container">
+      <div class="creator">
+        <div class="creator-box">
+          <div class="avatar">МС</div>
+          <div class="badge">CREATOR</div>
+          <h2>Мр<span>Скринч</span></h2>
+          <p>Создатель серверной сети Pristal. На разных платформах использует разные ники — это один и тот же человек.</p>
+          <div class="socials">
+            <a class="social youtube" href="https://youtube.com/@skrenh" target="_blank" rel="noopener">▶ YouTube · @skrenh</a>
+            <a class="social twitch" href="https://www.twitch.tv/skrenhtv" target="_blank" rel="noopener">◉ Twitch · skrenhtv</a>
+          </div>
+        </div>
+        <div>
+          <div class="section-title" style="text-align:left;margin-bottom:18px">
+            <h2>Присоединяйся к Pristal</h2>
+            <p>Следи за новостями, обновлениями и общайся с игроками сети.</p>
+          </div>
+          <div class="socials" id="contacts">
+            <a class="social discord" href="https://discord.gg/AFW8sKsUG" target="_blank" rel="noopener">💬 Discord проекта</a>
+            <a class="social telegram" href="https://t.me/pristalservers" target="_blank" rel="noopener">✈ Telegram канал</a>
+            <a class="social youtube" href="https://youtube.com/@pristalyt" target="_blank" rel="noopener">▶ YouTube канал</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<section id="media">
     <div class="container">
       <div class="section-title">
-        <h2>Сообщество Pristal</h2>
-        <p>Присоединяйся к игрокам сети, узнавай о событиях и следи за развитием проекта.</p>
+        <h2>Медийки Pristal</h2>
+        <p>Стримы, ролики и записи стримов авторов, которые создают контент на серверах Pristal.</p>
       </div>
-      <div class="community-links" id="contacts">
-        <a class="community-link discord" href="https://discord.gg/AFW8sKsUG" target="_blank" rel="noopener">
-          <span class="community-icon">💬</span>
-          <span><strong>Discord</strong><small>Общение, поддержка и новости проекта</small></span>
-          <span class="community-arrow">↗</span>
-        </a>
-        <a class="community-link telegram" href="https://t.me/pristalservers" target="_blank" rel="noopener">
-          <span class="community-icon">✈️</span>
-          <span><strong>Telegram</strong><small>Объявления и обновления Pristal</small></span>
-          <span class="community-arrow">↗</span>
-        </a>
-        <a class="community-link youtube" href="https://youtube.com/@pristalyt" target="_blank" rel="noopener">
-          <span class="community-icon">▶</span>
-          <span><strong>YouTube Pristal</strong><small>Видео и материалы о серверной сети</small></span>
-          <span class="community-arrow">↗</span>
-        </a>
+
+      <div class="media-tabs" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+        <button class="media-tab active" data-media="all">Все</button>
+        <button class="media-tab" data-media="live">🔴 Сейчас в эфире</button>
+        <button class="media-tab" data-media="videos">▶ Ролики</button>
+        <button class="media-tab" data-media="streams">📺 Записи стримов</button>
       </div>
+
+      <div class="media-grid">
+        <article class="media-card" data-type="live">
+          <div class="media-preview live-preview">
+            <span class="live-badge">● LIVE</span>
+            <div class="media-icon">🎥</div>
+          </div>
+          <div class="media-body">
+            <div class="media-meta">TWITCH · skrenhtv</div>
+            <h3>Стримы Pristal</h3>
+            <p>Когда автор находится в эфире, здесь можно разместить актуальную трансляцию.</p>
+            <a class="btn primary media-btn" href="https://www.twitch.tv/skrenhtv" target="_blank" rel="noopener">Смотреть Twitch</a>
+          </div>
+        </article>
+
+        <article class="media-card" data-type="videos">
+          <div class="media-preview youtube-preview">
+            <span class="video-badge">YOUTUBE</span>
+            <div class="media-icon">▶</div>
+          </div>
+          <div class="media-body">
+            <div class="media-meta">YOUTUBE · @skrenh</div>
+            <h3>Новые ролики</h3>
+            <p>Видео с Pristal, обзоры обновлений, челленджи и другие ролики автора.</p>
+            <a class="btn primary media-btn" href="https://youtube.com/@skrenh" target="_blank" rel="noopener">Смотреть YouTube</a>
+          </div>
+        </article>
+
+        <article class="media-card" data-type="streams">
+          <div class="media-preview archive-preview">
+            <span class="archive-badge">АРХИВ</span>
+            <div class="media-icon">📺</div>
+          </div>
+          <div class="media-body">
+            <div class="media-meta">TWITCH · ЗАПИСИ</div>
+            <h3>Записи стримов</h3>
+            <p>Прошедшие трансляции Pristal можно смотреть в архиве канала.</p>
+            <a class="btn media-btn" href="https://www.twitch.tv/skrenhtv/videos" target="_blank" rel="noopener">Открыть записи</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="media-creators">
+        <div class="media-creator-card">
+          <div class="creator-mini-avatar">МС</div>
+          <div>
+            <div class="media-meta">МЕДИЙКА PRISTAL</div>
+            <h3>МрСкринч</h3>
+            <p>YouTube: @skrenh · Twitch: skrenhtv</p>
+            <div class="socials">
+              <a class="social youtube" href="https://youtube.com/@skrenh" target="_blank" rel="noopener">▶ YouTube</a>
+              <a class="social twitch" href="https://www.twitch.tv/skrenhtv" target="_blank" rel="noopener">◉ Twitch</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="media-note">Раздел подготовлен для добавления других медийных игроков. Чтобы автоматически определять, кто сейчас в эфире, сайту потребуется подключение Twitch/YouTube API.</p>
     </div>
   </section>
 
@@ -523,12 +617,23 @@ body #pristalTop{right:18px;bottom:76px}
 <footer>
   <div class="container">
     <span>© 2026 Pristal Network</span>
-    <span><a href="#community">Сообщество Pristal</a></span>
+    <span>Создатель: МрСкринч · Twitch: skrenhtv</span>
   </div>
 </footer>
 
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
+document.querySelectorAll(".media-tab").forEach(tab=>{
+    tab.addEventListener("click",()=>{
+      document.querySelectorAll(".media-tab").forEach(t=>t.classList.remove("active"));
+      tab.classList.add("active");
+      const type=tab.dataset.media;
+      document.querySelectorAll(".media-card").forEach(card=>{
+        card.classList.toggle("hidden", type!=="all" && card.dataset.type!==type);
+      });
+    });
+  });
+
   document.querySelectorAll(".leader-tab").forEach(tab=>{
     tab.addEventListener("click",()=>{
       document.querySelectorAll(".leader-tab").forEach(t=>t.classList.remove("active"));
