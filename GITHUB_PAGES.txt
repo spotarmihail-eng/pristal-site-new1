@@ -12,11 +12,12 @@ PRISTAL — GITHUB PAGES
 Discord Bot/API/база НЕ должны размещаться в GitHub Pages.
 
 
-Discord-новости: в текущей версии репозитория автоматическая синхронизация не подключена. Фактически существует только .github/workflows/static.yml для публикации статического сайта. Упоминание pages.yml в старой инструкции устарело.
+Discord-новости: workflow .github/workflows/static.yml синхронизирует последние сообщения канала каждые 10 минут и при публикации сайта. Для работы ленты добавьте секрет DISCORD_BOT_TOKEN в Settings → Secrets and variables → Actions. Необязательная переменная DISCORD_NEWS_CHANNEL_ID переопределяет ID канала; по умолчанию используется ID из scripts/sync_discord_news.py.
 
 
 ТЕКУЩЕЕ СОСТОЯНИЕ WORKFLOWS
-  В репозитории используется .github/workflows/static.yml с названием «Deploy static content to Pages».
-  Файл .github/workflows/pages.yml отсутствует. Поэтому не добавляйте DISCORD_BOT_TOKEN в ожидании автоматической синхронизации новостей:
-  для новостей сначала нужно отдельно реализовать и протестировать workflow, который формирует файл данных для сайта.
-  Для публикации сайта выберите Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+  Для публикации сайта и обновления Discord-ленты используется один workflow:
+  .github/workflows/static.yml («Deploy Pristal to GitHub Pages»).
+  Он запускается при push в main, вручную из Actions и по расписанию каждые 10 минут.
+  Если DISCORD_BOT_TOKEN не задан, сайт публикуется с сообщением о том, что лента ещё не настроена.
+  Если токен задан, бот должен иметь доступ к каналу новостей (View Channel и Read Message History).
