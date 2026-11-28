@@ -4,7 +4,7 @@ const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, '0')).join('')
 const sha = async (s) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s))));
 const now = () => Math.floor(Date.now() / 1000);
 const AV = Array.from({ length: 16 }, (_, i) => 'a' + (i + 1));
-const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 символ, без похожих I L O 0 1
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 32 символа, без похожих I L O 0 1
 const NICK_MC = /^[A-Za-z0-9_]{3,16}$/;
 const NICK_SITE = /^[\p{L}\p{N} _.\-]{2,24}$/u;
 const CODE_RE = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -12,7 +12,14 @@ const CODE_TTL = 300; // секунд
 
 function newCode() {
   const out = [];
-  while (out.length < 8) for (const x of crypto.getRandomValues(new Uint8Array(32))) if (x < 248 && out.length < 8) out.push(ALPHA[x % 31]);
+  // Отбрасываем значения выше наибольшего кратного длине алфавита,
+  // чтобы все символы имели одинаковую вероятность.
+  const limit = 256 - (256 % ALPHA.length);
+  while (out.length < 8) {
+    for (const x of crypto.getRandomValues(new Uint8Array(32))) {
+      if (x < limit && out.length < 8) out.push(ALPHA[x % ALPHA.length]);
+    }
+  }
   return out.slice(0, 4).join('') + '-' + out.slice(4).join('');
 }
 function safeEq(a, b) {
@@ -42,12 +49,25 @@ async function profile(env, u) {
 
 export default {
   async fetch(req, env) {
+    // Browser requests are accepted only from the configured site origin.
+    // Requests from the Minecraft server/plugin normally have no Origin header.
+    const origin = req.headers.get('Origin');
+    const allowedOrigin = String(env.ALLOWED_ORIGIN || '').replace(/\/+$/, '');
     const cors = {
-      'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN,
+      ...(allowedOrigin ? { 'Access-Control-Allow-Origin': allowedOrigin } : {}),
       'Access-Control-Allow-Headers': 'Authorization,Content-Type,X-Plugin-Key',
       'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+      'Access-Control-Max-Age': '86400',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
       Vary: 'Origin',
     };
+    if (origin && (!allowedOrigin || origin !== allowedOrigin)) {
+      return new Response(JSON.stringify({ error: 'origin_not_allowed' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Vary': 'Origin' },
+      });
+    }
     const send = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const path = new URL(req.url).pathname, m = req.method;
@@ -69,7 +89,7 @@ export default {
         }
         if (p.nick.toLowerCase() !== nl) return send({ ok: false, message: 'Этот код создан для ника ' + p.nick + ', а вы зашли как ' + nick + '.' });
         // одноразовость: код «забирается» атомарно
-        const claim = await env.DB.prepare('UPDATE pending SET used=1 WHERE code_hash=? AND used=0').bind(ph).run();
+        const claim = await env.DB.prepare('UPDATE pending SET used=1 WHERE code_hash=? AND used=0 AND expires_at>?').bind(ph, t).run();
         if (claim.meta.changes !== 1) return send({ ok: false, message: 'Код уже использован.' });
         try {
           await env.DB.batch([
