@@ -52,7 +52,7 @@ export default {
     // Browser requests are accepted only from the configured site origin.
     // Requests from the Minecraft server/plugin normally have no Origin header.
     const origin = req.headers.get('Origin');
-    const allowedOrigin = String(env.ALLOWED_ORIGIN || '').replace(/\\/+$/, '');
+    const allowedOrigin = String(env.ALLOWED_ORIGIN || '').replace(/\/+$/, '');
     const cors = {
       ...(allowedOrigin ? { 'Access-Control-Allow-Origin': allowedOrigin } : {}),
       'Access-Control-Allow-Headers': 'Authorization,Content-Type,X-Plugin-Key',
