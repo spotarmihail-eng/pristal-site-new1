@@ -49,12 +49,25 @@ async function profile(env, u) {
 
 export default {
   async fetch(req, env) {
+    // Browser requests are accepted only from the configured site origin.
+    // Requests from the Minecraft server/plugin normally have no Origin header.
+    const origin = req.headers.get('Origin');
+    const allowedOrigin = String(env.ALLOWED_ORIGIN || '').replace(/\\/+$/, '');
     const cors = {
-      'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN,
+      ...(allowedOrigin ? { 'Access-Control-Allow-Origin': allowedOrigin } : {}),
       'Access-Control-Allow-Headers': 'Authorization,Content-Type,X-Plugin-Key',
       'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+      'Access-Control-Max-Age': '86400',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
       Vary: 'Origin',
     };
+    if (origin && (!allowedOrigin || origin !== allowedOrigin)) {
+      return new Response(JSON.stringify({ error: 'origin_not_allowed' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Vary': 'Origin' },
+      });
+    }
     const send = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const path = new URL(req.url).pathname, m = req.method;
