@@ -89,7 +89,7 @@ export default {
         }
         if (p.nick.toLowerCase() !== nl) return send({ ok: false, message: 'Этот код создан для ника ' + p.nick + ', а вы зашли как ' + nick + '.' });
         // одноразовость: код «забирается» атомарно
-        const claim = await env.DB.prepare('UPDATE pending SET used=1 WHERE code_hash=? AND used=0').bind(ph).run();
+        const claim = await env.DB.prepare('UPDATE pending SET used=1 WHERE code_hash=? AND used=0 AND expires_at>?').bind(ph, t).run();
         if (claim.meta.changes !== 1) return send({ ok: false, message: 'Код уже использован.' });
         try {
           await env.DB.batch([
