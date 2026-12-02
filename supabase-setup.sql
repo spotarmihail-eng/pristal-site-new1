@@ -325,94 +325,24 @@ begin
 end;
 $$;
 
-drop function if exists public.admin_grant_xp(uuid,bigint,text);
-create or replace function public.admin_grant_xp(
-  p_user_id uuid,
-  p_amount bigint,
-  p_description text default 'Опыт Pristal',
-  p_external_reference text default null
-)
+create or replace function public.admin_grant_xp(p_user_id uuid,p_amount bigint,p_description text default 'Опыт Pristal')
 returns jsonb
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare
-  v_old_xp bigint;
-  v_total_xp bigint;
-  v_remaining bigint;
-  v_needed bigint := 100;
-  v_level integer := 1;
-  v_existing boolean := false;
+declare v_xp bigint; v_level integer;
 begin
-  if p_amount <= 0 or p_amount > 1000000 then
-    raise exception 'Количество XP должно быть от 1 до 1000000.';
-  end if;
-  if p_external_reference is not null and length(trim(p_external_reference))=0 then
-    raise exception 'ID события XP не может быть пустым.';
-  end if;
-  if p_external_reference is not null then
-    select exists(
-      select 1 from public.wallet_transactions
-      where currency='XP' and external_reference=p_external_reference
-    ) into v_existing;
-    if v_existing then
-      select total_xp into v_total_xp from public.profiles where id=p_user_id;
-      if v_total_xp is null then raise exception 'Профиль не найден.'; end if;
-      return jsonb_build_object('total_xp',v_total_xp,'already_processed',true);
-    end if;
-  end if;
-
-  select total_xp into v_old_xp
-  from public.profiles where id=p_user_id for update;
-  if v_old_xp is null then raise exception 'Профиль не найден.'; end if;
-  v_total_xp := v_old_xp + p_amount;
-  v_remaining := v_total_xp;
-
-  -- Steam-like curve: level 1 costs 100 XP, level 2 costs 125, level 3 costs 150, etc.
-  while v_remaining >= v_needed loop
-    v_remaining := v_remaining - v_needed;
-    v_level := v_level + 1;
-    v_needed := 100 + ((v_level - 1) * 25);
-  end loop;
-
-  update public.profiles
-  set total_xp=v_total_xp, level=v_level
-  where id=p_user_id;
-
-  insert into public.wallet_transactions(user_id,currency,amount,description,external_reference)
-  values(p_user_id,'XP',p_amount,coalesce(p_description,'Опыт Pristal'),p_external_reference);
-
-  return jsonb_build_object(
-    'total_xp',v_total_xp,
-    'level',v_level,
-    'progress_xp',v_remaining,
-    'xp_to_next',v_needed,
-    'progress_percent',round((v_remaining::numeric/v_needed)*100,1),
-    'already_processed',false
-  );
-end;
-$$;
-
--- Recalculate stored levels for existing accounts using the new progressive curve.
-do $$
-declare
-  p record;
-  v_remaining bigint;
-  v_needed bigint;
-  v_level integer;
-begin
-  for p in select id,total_xp from public.profiles loop
-    v_remaining := p.total_xp;
-    v_needed := 100;
-    v_level := 1;
-    while v_remaining >= v_needed loop
-      v_remaining := v_remaining - v_needed;
-      v_level := v_level + 1;
-      v_needed := 100 + ((v_level - 1) * 25);
-    end loop;
-    update public.profiles set level=v_level where id=p.id;
-  end loop;
+  if p_amount <= 0 then raise exception 'Количество XP должно быть положительным.'; end if;
+  update public.profiles set
+    total_xp=total_xp+p_amount,
+    level=floor((total_xp+p_amount)::numeric/100)::integer+1
+  where id=p_user_id
+  returning total_xp,level into v_xp,v_level;
+  if v_xp is null then raise exception 'Профиль не найден.'; end if;
+  insert into public.wallet_transactions(user_id,currency,amount,description)
+  values(p_user_id,'XP',p_amount,p_description);
+  return jsonb_build_object('total_xp',v_xp,'level',v_level,'progress_xp',mod(v_xp,100));
 end;
 $$;
 
@@ -490,13 +420,13 @@ grant execute on function public.equip_cosmetic(text) to authenticated;
 grant execute on function public.equip_badge(text) to authenticated;
 
 revoke all on function public.admin_grant_prist(uuid,bigint,text,text) from public,anon,authenticated;
-revoke all on function public.admin_grant_xp(uuid,bigint,text,text) from public,anon,authenticated;
+revoke all on function public.admin_grant_xp(uuid,bigint,text) from public,anon,authenticated;
 revoke all on function public.admin_credit_rubles(uuid,numeric,text,text) from public,anon,authenticated;
 grant execute on function public.admin_grant_prist(uuid,bigint,text,text) to service_role;
-grant execute on function public.admin_grant_xp(uuid,bigint,text,text) to service_role;
+grant execute on function public.admin_grant_xp(uuid,bigint,text) to service_role;
 grant execute on function public.admin_credit_rubles(uuid,numeric,text,text) to service_role;
 
 comment on table public.discord_records is 'Discord message/event/record IDs; write access is reserved for trusted bot or server integrations.';
 comment on column public.profiles.discord_id is 'Discord account ID from the authenticated Supabase Discord identity.';
-comment on column public.profiles.total_xp is 'Total Pristal XP; level thresholds grow gradually in a Steam-like progression curve.';
+comment on column public.profiles.total_xp is 'Total Pristal XP; one account level per 100 XP.';
 comment on column public.profiles.rub_credited_total is 'Lifetime total of real rubles credited after verified payment.';

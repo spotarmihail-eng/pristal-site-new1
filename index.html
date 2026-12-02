@@ -224,10 +224,10 @@ body[data-theme="forest"]{--green:#76d66f;--cyan:#8acb8a;--red:#e97c76;--gold:#c
     <nav>
       <a class="logo" href="#">PRI<span>STAL</span></a>
       <div class="navlinks">
-        <a href="account.html">👤 Аккаунт</a>
         <a href="#servers">Сервера</a>
         <a href="#creator">Создатель</a>
         <a href="#leaders">Лидеры</a>
+        <a href="account.html">👤 Аккаунт</a>
         <a href="#media">Медийки</a>
         <a href="#recruitment">Набор</a>
         <a href="#news">Новости</a>
@@ -654,8 +654,6 @@ document.addEventListener("click",(e)=>{
 <div id="participants-list"></div>
 </section>
 <script>fetch("participants.json").then(r=>r.json()).then(d=>{document.getElementById("participants-list").innerHTML=d.map(p=>`<div class="card"><img src="https://minotar.net/avatar/${p.nick}/64"><b>${p.nick}</b><br>${p.help}</div>`).join("")})</script>
-
-
 
 </body>
 </html>
