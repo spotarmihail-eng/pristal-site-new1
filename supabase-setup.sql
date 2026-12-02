@@ -394,6 +394,28 @@ begin
 end;
 $$;
 
+-- Recalculate stored levels for existing accounts using the new progressive curve.
+do $$
+declare
+  p record;
+  v_remaining bigint;
+  v_needed bigint;
+  v_level integer;
+begin
+  for p in select id,total_xp from public.profiles loop
+    v_remaining := p.total_xp;
+    v_needed := 100;
+    v_level := 1;
+    while v_remaining >= v_needed loop
+      v_remaining := v_remaining - v_needed;
+      v_level := v_level + 1;
+      v_needed := 100 + ((v_level - 1) * 25);
+    end loop;
+    update public.profiles set level=v_level where id=p.id;
+  end loop;
+end;
+$$;
+
 create or replace function public.admin_credit_rubles(p_user_id uuid,p_amount numeric,p_external_reference text,p_description text default 'Пополнение баланса')
 returns jsonb
 language plpgsql
