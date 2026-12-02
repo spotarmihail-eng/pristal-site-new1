@@ -140,7 +140,7 @@ for each row execute procedure public.handle_new_pristal_user();
 -- Six-month badge is granted from registration date, never from browser-provided time.
 create or replace function public.sync_pristal_time_badges()
 returns void language plpgsql security definer set search_path=public
-as $
+as $pristal$
 begin
   insert into public.user_badges(user_id,badge_code)
   select p.user_id,'confident_user'
@@ -152,11 +152,11 @@ begin
   where ub.user_id=p.user_id and ub.badge_code='newcomer'
     and p.created_at <= now() - interval '6 months';
 end;
-$;
+$pristal$;
 
 create or replace function public.sync_my_pristal_badges()
 returns void language plpgsql security definer set search_path=public,auth
-as $$
+as $pristal$
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
   insert into public.user_badges(user_id,badge_code)
@@ -168,7 +168,7 @@ begin
   where user_id=auth.uid() and badge_code='newcomer'
     and exists(select 1 from public.profiles where user_id=auth.uid() and created_at <= now() - interval '6 months');
 end;
-$;
+$pristal$;
 
 -- Steam-like progression: the XP cost of each next level grows gradually.
 -- This function can only be executed by a trusted server/service_role.
