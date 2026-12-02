@@ -548,10 +548,8 @@ body[data-theme="forest"]{--green:#76d66f;--cyan:#8acb8a;--red:#e97c76;--gold:#c
       <div class="news">
         <article class="card anarchy-news"><small>⚔️ НОВЫЙ РЕЖИМ · АНОНС</small><h3>Скоро откроется анархия Pristal!</h3><p>Готовься к свободе действий, опасным встречам и собственной истории. Дату открытия и подробности объявим отдельно.</p><span class="news-tag">Скоро открытие</span></article>
         <article class="card"><small>PRISTAL SMP</small><h3>Сервер в разработке</h3><p>Мы готовим мир, механики и новые возможности для игроков.</p></article>
-        <article class="card"><small>PRISTAL NETWORK</small><h3>Следи за обновлениями</h3><p>Анонсы, дата открытия и важные изменения будут публиковаться в новостях Pristal и Discord.</p></article>
+        <article class="card"><small>PRISTAL NETWORK</small><h3>Следи за обновлениями</h3><p>Анонсы, дата открытия и важные изменения будут публиковаться в новостях Pristal.</p></article>
       </div>
-      <div class="section-title" style="margin:34px 0 18px"><h2 style="font-size:26px">Лента Discord</h2><p>Последние сообщения из новостного канала Pristal.</p></div>
-      <div id="discord-news" class="news"><div class="card"><small>DISCORD</small><h3>Подключаем новости…</h3><p>Скоро здесь появятся свежие сообщения из канала.</p></div></div>
     </div>
   </section>
 </main>
@@ -658,34 +656,6 @@ document.addEventListener("click",(e)=>{
 <script>fetch("participants.json").then(r=>r.json()).then(d=>{document.getElementById("participants-list").innerHTML=d.map(p=>`<div class="card"><img src="https://minotar.net/avatar/${p.nick}/64"><b>${p.nick}</b><br>${p.help}</div>`).join("")})</script>
 
 
-<script>
-(async function loadPristalDiscordNews(){
-  const target=document.getElementById('discord-news');
-  if(!target) return;
-  try{
-    const response=await fetch('./news.json?ts='+Date.now(),{cache:'no-store'});
-    if(!response.ok) throw new Error('news.json not available');
-    const entries=await response.json();
-    if(!Array.isArray(entries)||!entries.length) throw new Error('No news');
-    target.replaceChildren();
-    entries.slice(0,6).forEach(item=>{
-      const card=document.createElement('article'); card.className='card';
-      const meta=document.createElement('small'); meta.textContent='DISCORD NEWS · '+(item.author||'Pristal');
-      const title=document.createElement('h3'); title.textContent=item.title||'Новость Pristal';
-      const content=document.createElement('p'); content.textContent=item.content||'';
-      const time=document.createElement('small'); time.textContent=item.created_at?new Date(item.created_at).toLocaleString('ru-RU'):'';
-      card.append(meta,title,content,time); target.append(card);
-    });
-  }catch(_error){
-    target.replaceChildren();
-    const card=document.createElement('article'); card.className='card';
-    const meta=document.createElement('small'); meta.textContent='DISCORD NEWS';
-    const title=document.createElement('h3'); title.textContent='Новости скоро появятся';
-    const content=document.createElement('p'); content.textContent='Лента загрузится после настройки DISCORD_BOT_TOKEN в GitHub Secrets и запуска синхронизации.';
-    card.append(meta,title,content); target.append(card);
-  }
-})();
-</script>
 
 </body>
 </html>
