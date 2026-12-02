@@ -1,436 +1,69 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Профиль — Pristal</title>
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#a855f7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23160923'/%3E%3Cpath d='M32 10l6 16 16 6-16 6-6 16-6-16-16-6 16-6z' fill='%23a855f7'/%3E%3C/svg%3E">
-<script src="config.js"></script>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Профиль — Pristal</title><meta name="robots" content="noindex"><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--accent:#a855f7;--muted:#9aa3b2}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#070a0f;color:#f5f7fb;line-height:1.55;overflow-x:hidden}
-img{display:block}button,input{font-family:inherit}[hidden]{display:none!important}
-.bg{position:fixed;inset:0;z-index:-1;background:center/cover;opacity:.22}
-.wrap{width:min(980px,92%);margin:auto}
-header{position:sticky;top:0;z-index:50;background:rgba(7,10,15,.82);backdrop-filter:blur(16px);border-bottom:1px solid #ffffff14}
-.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{font-size:24px;font-weight:900;letter-spacing:.08em;text-decoration:none;color:inherit}.logo span{color:var(--accent)}
-nav{display:flex;align-items:center;gap:6px}
-nav a{padding:9px 12px;border-radius:10px;color:#b9c0ca;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
-nav a:hover,nav a.on{color:#fff;background:#ffffff12}nav a.dc{background:#5865f2;color:#fff}
-.me-chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:12px;border:1px solid #ffffff1f;background:#0d1219;font-weight:800;font-size:14px;max-width:170px}
-.me-chip img{width:30px;height:30px;border-radius:9px;object-fit:cover;flex:none}.me-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{padding:44px 0 70px}
-.card{background:linear-gradient(145deg,#111720ee,#0b0f15ee);border:1px solid #ffffff14;border-radius:22px;padding:28px}
-.center{text-align:center}.center h1{font-size:28px;margin-bottom:8px}.center p{color:var(--muted);margin-bottom:18px}
-.prof{display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:start}
-.big-av{width:200px;height:200px;border-radius:28px;object-fit:cover;background:#0d1219;border:2px solid color-mix(in srgb,var(--accent) 50%,transparent);box-shadow:0 20px 60px #0008}
-.prof h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
-.rows{margin:18px 0;display:grid;gap:10px}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:#0b0f15;border:1px solid #ffffff10}
-.row span{color:var(--muted);font-size:14px}.row b{overflow-wrap:anywhere;text-align:right}
-.pill{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800}
-.pill.on{background:#16a34a33;color:#6ee7a0;border:1px solid #16a34a88}.pill.off{background:#ffffff10;color:#c0c7d2;border:1px solid #ffffff1f}
-.hint{color:var(--muted);font-size:13px;margin:-4px 0 14px}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
-.btn{padding:12px 18px;border-radius:12px;border:1px solid #ffffff1f;background:#111721;color:#fff;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block;transition:.2s}
-.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#160923}
-.btn.danger{border-color:#ef444488;color:#fca5a5}.btn.danger:hover{background:#ef444422;border-color:#ef4444}
-.modal{position:fixed;inset:0;z-index:100;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}.modal.open{display:flex}
-.mbox{width:min(560px,100%);max-height:94vh;overflow:auto;background:#0d1219;border:1px solid #ffffff1f;border-radius:22px;padding:24px}
-.mbox h2{margin-bottom:6px;letter-spacing:-.02em}.sub{color:var(--muted);margin-bottom:10px;display:block}
-.mbox input{width:100%;padding:13px 16px;border-radius:12px;border:1px solid #ffffff1f;background:#070a0f;color:#fff;font-size:16px;margin:6px 0}.mbox input:focus{outline:2px solid var(--accent)}
-.err{color:#fca5a5;min-height:22px;font-size:14px;margin-bottom:8px}
-.code{font-family:ui-monospace,monospace;font-size:clamp(30px,8vw,44px);font-weight:900;letter-spacing:.08em;color:var(--accent);text-align:center;padding:16px;border-radius:14px;background:#070a0f;border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);margin:10px 0;user-select:all}
-.cmd{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:#070a0f;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
-.steps{margin:12px 0 10px 20px;color:#c8ced7}.steps li{margin:4px 0}.cd{font-variant-numeric:tabular-nums;color:#fff}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px;margin:10px 0 14px}
-.gal button{aspect-ratio:1;border-radius:16px;overflow:hidden;border:3px solid transparent;padding:0;cursor:pointer;background:#000;transition:.2s}
-.gal button:hover{transform:translateY(-2px)}.gal button.on{border-color:var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
-.gal img{width:100%;height:100%;object-fit:cover}
-.preview{display:flex;align-items:center;gap:16px;padding:14px;border-radius:16px;background:#0b0f15;margin:12px 0}.preview img{width:84px;height:84px;border-radius:20px;object-fit:cover}.preview b{font-size:20px;overflow-wrap:anywhere}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);z-index:120;padding:12px 18px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;background:rgba(15,18,26,.95);color:#fff;opacity:0;pointer-events:none;transition:.25s;font-weight:700;max-width:calc(100vw - 28px);text-align:center}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){.prof{grid-template-columns:1fr;justify-items:center}.prof>div{width:100%;text-align:center}.big-av{width:150px;height:150px}.btns{justify-content:center}.row b{text-align:right}nav a.hs{display:none}nav a{padding:8px 9px;font-size:13px}.logo{font-size:20px}.me-chip{padding:4px}.me-chip span{display:none}}
-.prof2{transition:transform .15s ease-out;will-change:transform}
-.cover{height:170px;border-radius:24px 24px 0 0;position:relative;overflow:hidden;background:var(--cv,linear-gradient(135deg,#0b0f15,color-mix(in srgb,var(--accent) 65%,#0b0f15)))}
-.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#0d1219)}
-.edit-cv{position:absolute;right:14px;top:14px;z-index:2;padding:8px 14px;background:#0009;backdrop-filter:blur(6px)}
-.hero{position:relative;padding:0 28px 26px;border-radius:0 0 24px 24px;background:linear-gradient(145deg,#111720,#0b0f15);border:1px solid #ffffff14;border-top:0}
-.hero-in{display:flex;gap:24px;align-items:flex-end;margin-top:-66px;flex-wrap:wrap;position:relative;z-index:2}
-.av-wrap{position:relative;width:148px;height:148px;flex:none}
-.ring{position:absolute;inset:-6px;border-radius:36px;background:linear-gradient(135deg,var(--accent),#ffffff66,var(--accent),#ffffff66,var(--accent));background-size:300% 300%;box-shadow:0 0 26px color-mix(in srgb,var(--accent) 45%,transparent);animation:shimmer 4s ease-in-out infinite alternate}
-@keyframes shimmer{from{background-position:0 0}to{background-position:100% 100%}}
-.av-wrap .big-av{position:relative;width:148px;height:148px;border-radius:30px;border:4px solid #0d1219;box-shadow:none}
-.who{flex:1;min-width:220px}.who h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
-.handle{color:var(--muted);margin:2px 0 10px}
-.tags{display:flex;gap:8px;flex-wrap:wrap}
-.tag{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
-.tabs{display:flex;gap:6px;margin:18px 0 14px;overflow-x:auto;padding-bottom:4px}
-.tab{border:1px solid #ffffff17;background:#10161f;color:#aeb7c3;padding:11px 18px;border-radius:12px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap;transition:.2s}
-.tab:hover{color:#fff}.tab.on{background:var(--accent);border-color:var(--accent);color:#160923}
-.panel{animation:rise .35s ease}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.grid2{display:grid;grid-template-columns:260px 1fr;gap:16px}
-.ringcard{display:grid;place-items:center;text-align:center;gap:12px}
-.pct{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),#ffffff14 0);display:grid;place-items:center;position:relative}
-.pct:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#0d1219}.pct b{position:relative;font-size:34px}
-.steps2{display:grid;gap:8px}
-.step{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#0b0f15;border:1px solid #ffffff10;cursor:pointer;text-align:left;color:#fff;font-size:15px;font-weight:700;width:100%;transition:.2s}
-.step:hover{border-color:var(--accent);transform:translateX(3px)}
-.step i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;flex:none;font-size:14px}
-.step.done{opacity:.8;cursor:default}.step.done i{background:var(--accent);color:#160923}.step.done:hover{transform:none;border-color:#ffffff10}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
-.tile{padding:16px;border-radius:16px;background:#0d1219;border:1px solid #ffffff10;text-align:center}.tile b{display:block;font-size:28px;color:var(--accent)}.tile span{color:var(--muted);font-size:13px}
-.mc{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center}
-.skin{display:grid;place-items:center;min-height:230px;border-radius:20px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--accent) 25%,transparent),#0b0f15 70%)}
-.skin img{max-height:200px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 12px 18px #000a);transition:.3s}.skin:hover img{transform:scale(1.06) rotate(-2deg)}
-.ph{font-size:80px;font-weight:900;color:var(--accent)}
-.bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.badge{padding:18px 12px;border-radius:18px;text-align:center;background:#0d1219;border:1px solid #ffffff10;color:#fff;cursor:pointer;transition:.25s}
-.badge i{font-style:normal;font-size:38px;display:block;margin-bottom:6px}.badge b{display:block}.badge small{color:var(--muted);font-size:12px}
-.badge.off{filter:grayscale(1);opacity:.5}
-.badge.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 10%,#0d1219)}
-.badge.on:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:0 12px 30px color-mix(in srgb,var(--accent) 25%,transparent)}
-.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0 16px}
-.cv{height:70px;border-radius:14px;border:3px solid transparent;cursor:pointer;padding:0;transition:.2s}.cv:hover{transform:translateY(-2px)}.cv.on{border-color:#fff}
-.conf{position:fixed;pointer-events:none;z-index:200}
-.conf i{position:absolute;width:9px;height:9px;border-radius:2px;animation:pop 1.1s ease-out forwards}
-@keyframes pop{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
-@media(max-width:700px){.hero{padding:0 18px 22px}.hero-in{justify-content:center;text-align:center}.tags{justify-content:center}.grid2,.mc{grid-template-columns:1fr}.cover{height:130px}.tile b{font-size:22px}.mc .btns{justify-content:center}}
-.badge{position:relative}
-.badge em{position:absolute;top:9px;left:11px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--rc,#94a3b8)}
-.badge{padding-top:26px}
-.badge.on{border-color:color-mix(in srgb,var(--rc,var(--accent)) 60%,transparent);background:color-mix(in srgb,var(--rc,var(--accent)) 9%,#0d1219)}
-.badge.on:hover{box-shadow:0 12px 30px color-mix(in srgb,var(--rc,var(--accent)) 28%,transparent)}
-.bar{height:6px;border-radius:6px;background:#ffffff14;overflow:hidden;margin:10px 0 0}
-.bar span{display:block;height:100%;border-radius:6px;background:var(--accent);transition:width .6s}
-.badge .bar{margin:8px 6px 4px}
-.chips2{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.chip{border:1px solid #ffffff17;background:#10161f;color:#aeb7c3;padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:800;font-size:13px}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#160923}
-.big-av{cursor:pointer}@keyframes flip{to{transform:rotate(360deg) scale(1.08)}}.big-av.spin{animation:flip .6s ease}
-.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-left:8px;vertical-align:middle}
-.eq i{width:3px;height:3px;background:currentColor;border-radius:1px;animation:eqb .43s ease-in-out infinite alternate}
-.eq i:nth-child(2){animation-delay:.11s}.eq i:nth-child(3){animation-delay:.21s}.eq i:nth-child(4){animation-delay:.07s}
-@keyframes eqb{to{height:14px}}
-@keyframes beat{50%{transform:scale(1.045)}}
-body.phonk .ring{animation:shimmer 4s ease-in-out infinite alternate,beat .43s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media(max-width:360px){.logo{font-size:17px;letter-spacing:.04em}nav{gap:2px}nav a{padding:8px 7px;font-size:12px}}
-</style>
-</head>
-<body>
-<div class="bg" id="bg" aria-hidden="true"></div>
-<header><div class="wrap nav">
-  <a class="logo" href="./">PRI<span>STAL</span></a>
-  <nav><a class="hs" href="./">Главная</a><a href="about.html">О нас</a><a href="donate.html">Донаты</a><a class="on" href="profile.html">Профиль</a><a class="hs" href="participants.html">Участники</a><span id="authBox"></span></nav>
-</div></header>
-<main class="wrap"><div id="view"></div></main>
-<div class="modal" id="m" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
-<div id="toast" role="status" aria-live="polite"></div>
-
+:root{color-scheme:dark;--bg:#090812;--panel:#151526;--line:#ffffff18;--muted:#a3a3b8;--accent:#a855f7}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#54258a55,transparent 55%),var(--bg);color:#f7f5ff;font:15px/1.55 Inter,system-ui,sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(1100px,92%);margin:auto}header{position:sticky;top:0;z-index:5;background:#090812dd;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}.nav{height:68px;display:flex;align-items:center;justify-content:space-between}.logo{font-size:23px;font-weight:1000;letter-spacing:.08em}.logo span{color:#c084fc}.btn{border:1px solid var(--line);border-radius:12px;padding:10px 15px;background:#ffffff0b;color:#fff;font-weight:800}.btn.primary{background:linear-gradient(120deg,#9333ea,#6d28d9);border-color:#a855f7}.btn:disabled{opacity:.5;cursor:default}main{padding:40px 0 75px}.muted{color:var(--muted)}.eyebrow{color:#c084fc;text-transform:uppercase;letter-spacing:.15em;font-size:11px;font-weight:900}.heading{font-size:clamp(28px,5vw,42px);margin:4px 0}.card{background:linear-gradient(145deg,#191a2c,#10111e);border:1px solid var(--line);border-radius:22px;padding:22px}.login{max-width:560px;margin:9vh auto;text-align:center;padding:42px 25px}.login .symbol{font-size:54px}.login h1{font-size:32px;margin:8px}.login p{color:var(--muted);margin:0 auto 22px;max-width:430px}.profile{padding:0;overflow:hidden}.cover{height:170px;background:radial-gradient(circle at 75% 15%,#f0abfc88,transparent 28%),linear-gradient(120deg,#241044,#51248b 48%,#101d3c)}.profile-body{padding:0 25px 24px}.identity{display:flex;align-items:end;gap:18px;margin-top:-58px;position:relative}.avatar{width:120px;height:120px;border-radius:26px;border:5px solid #151526;object-fit:cover;background:#222}.who h1{margin:0;font-size:clamp(24px,4vw,36px)}.subline{color:var(--muted);font-size:12px}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{padding:4px 9px;border-radius:99px;background:#a855f71c;border:1px solid #c084fc55;color:#e9d5ff;font-size:11px;font-weight:800}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:18px 0}.stat{padding:15px;border-radius:15px;background:#0c0d19;border:1px solid var(--line)}.stat small{display:block;color:var(--muted)}.stat b{display:block;font-size:23px;margin-top:3px}.gold{color:#f6d365}.green{color:#73e6a3}.xp{padding:16px;border:1px solid #a855f744;border-radius:15px;background:#a855f711}.xphead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.bar{height:9px;background:#ffffff17;border-radius:99px;overflow:hidden;margin-top:10px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#9333ea,#67e8f9)}.tabs{display:flex;gap:8px;overflow:auto;margin:20px 0 14px}.tab{white-space:nowrap;border:1px solid var(--line);background:#121321;color:#c4bfd5;border-radius:11px;padding:10px 15px;font-weight:800}.tab.active{background:#9333ea;color:white}.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.item{background:#10111e;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;min-height:190px}.preview{font-size:34px}.item h3{margin:6px 0 3px}.item p{color:var(--muted);font-size:13px;flex:1;margin:0 0 13px}.itemfoot{display:flex;align-items:center;justify-content:space-between;gap:8px}.price{color:#f6d365;font-weight:900;font-size:13px}.item .btn{font-size:12px;padding:8px 10px}.badgegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:11px}.badgecard{text-align:center;background:#10111e;border:1px solid var(--line);border-radius:16px;padding:18px 12px}.badgecard .preview{font-size:35px}.badgecard h3{margin:5px}.badgecard p{color:var(--muted);font-size:12px;margin:0}.badgecard.locked{opacity:.4;filter:grayscale(1)}.badgecard.earned{border-color:#a855f766}.notice{padding:12px 14px;border:1px solid #a855f744;background:#a855f711;border-radius:13px;color:#e9d5ff;font-size:13px;margin-bottom:13px}.formrow{display:flex;gap:9px;margin-top:12px}.formrow input{flex:1;min-width:0;background:#090a15;color:white;border:1px solid var(--line);border-radius:11px;padding:11px}.history{display:grid;gap:8px}.historyrow{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:11px;background:#0c0d19;border:1px solid var(--line)}#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#191a2d;border:1px solid #a855f7;border-radius:13px;padding:12px 17px;z-index:9;transition:.2s;max-width:90vw}#toast.show{opacity:1;transform:translate(-50%,0)}footer{padding:22px 0;color:#77778e;border-top:1px solid var(--line);font-size:12px}@media(max-width:780px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.nav{height:60px}.logo{font-size:19px}.identity{align-items:center;flex-direction:column;text-align:center;margin-top:-52px}.profile-body{padding:0 14px 17px}.avatar{width:108px;height:108px}.tags{justify-content:center}.grid{grid-template-columns:1fr}.card{padding:15px}.profile{padding:0}.formrow{flex-direction:column}}
+</style></head><body><header><div class="wrap nav"><a class="logo" href="./">PRI<span>STAL</span></a><div id="nav"></div></div></header><main class="wrap"><div id="app"><div class="card login"><div class="symbol">✦</div><h1>Загрузка профиля…</h1></div></div></main><footer><div class="wrap">PRISTAL · Профиль игрока</div></footer><div id="toast" role="status"></div>
 <script>
-(()=>{
-const $=s=>document.querySelector(s);
-const CFG=window.PRISTAL||{},API=(CFG.API||'').replace(/\/+$/,''),MC=CFG.MC_SERVER||'';
-const LOCAL=!API; // без сервера профиль хранится в браузере
-const A={mint:'#72f27d',violet:'#a855f7',rose:'#ff8fb1',blue:'#78a9ff',sunset:'#ffb86b',mono:'#e8edf2',darkpink:'#ff6ccf',ice:'#7fffd4',forest:'#76d66f'};
-let th='violet',bgn='all';try{th=localStorage.getItem('pristalTheme')||th;bgn=localStorage.getItem('pristalBg')||bgn}catch(e){}
-document.documentElement.style.setProperty('--accent',A[th]||A.violet);
-$('#bg').style.backgroundImage='url(assets/backgrounds/bg'+(/^[1-8]$/.test(bgn)?bgn:'2')+'.jpg)';
-
-// tiny DOM helper: children are always text/nodes, never HTML
-const h=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}e.append(...c.flat().filter(x=>x!=null&&x!==false));return e};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2400)};
-const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Скопировано: '+t)}catch(e){toast(t)}};
-const S=()=>{try{return localStorage.getItem('pristalSession')}catch(e){return null}};
-const AVS=Array.from({length:16},(_,i)=>'a'+(i+1));
-const S1=new Set(["Admin", "Agent13", "Airu", "Anu49", "Ayano01", "Bado68", "Basuyo", "Biebu", "Buta", "CARLIK", "daku28", "DemonRPG", "dode", "eshize", "garakin", "GARUR4", "ннннн", "hogubi37", "Jia", "Kizepo", "Kusohe23", "makate", "matwei201303", "Mitezo", "Moguu", "moreto", "MrSkrenh", "noari", "nojo21", "okoyu", "oni", "phronya", "Pihete37", "Pijono", "pisu44", "pogi88", "Popao", "PriyaMehra", "Rapaya", "Reba", "Rega27", "roshi", "sajini", "schedase", "schuba79", "Schuhi64", "SHIKIMORO_YT", "shiramo", "Sidorovich2011", "Soba", "Suhischu", "tebo", "tobega93", "Topuki", "waku", "Warhark100", "Yotomi", "SecB_"].map(n=>n.toLowerCase()));
-const S2=new Set(["Afflowyer", "AFK_Bot", "AFK_Bot123", "Agent13", "Azara_A", "BINOCLAYMOM", "DemonRPG", "Erik39", "fedrru", "fhwraztj", "fodrif", "Fomanax", "frenku152", "gg_loxzxc", "goEq", "goffyahh", "Grehen", "iisus424", "kajf707", "korol", "Kwar1ks", "List2424", "List2424mono", "Misha", "MOPSJOP5", "MrByLka52", "MrSkrenh", "mtn_dew", "Neo_Death833", "petya611", "POM1D0R41K", "porebr1k", "Preferred", "Pristalhard", "refi", "sasasiti", "shadowyline", "Skrenh", "skyhnwolker", "stepa342po", "TaHkucT_WoT", "tikikkikk", "Timkaaaa96", "Watermegatema3", "wemmbu", "Zipovec", "ZXC4707", "ZXC_ASDEWFD", "infectionss", "Kashimire", "ForestGuarber", "Franku152", "plonete4", "fen3but", "YRIK228", "PixelMest", "yura_shpurafgjhj", "Umni_", "ghttgggy", "Greensilver7799", "huylo", "Gilkipro", "motalka", "PixPley", "Batai_Olega", "FireMaks2280", "observer", "derect_123231", "plyw_bonnie", "yura_shpurafgjh"].map(n=>n.toLowerCase()));
-let P=null,onClose=null;
-const avSrc=p=>/^a\d{1,2}$/.test(p.avatar||'')?'assets/avatars/'+p.avatar+'.webp'
-  :/^[a-z0-9_]+$/i.test(p.discordAvatar||'')?'https://cdn.discordapp.com/avatars/'+p.id+'/'+p.discordAvatar+'.png?size=256'
-  :'https://cdn.discordapp.com/embed/avatars/'+Number((BigInt(p.id)>>22n)%6n)+'.png';
-const fb=e=>{e.target.onerror=null;e.target.src='assets/avatars/a9.webp'}; // запасная аватарка, если Discord CDN недоступен
-const syncUser=p=>{try{localStorage.setItem('pristalUser',JSON.stringify({id:p.id,name:p.nickname,avatar:p.discordAvatar||'',av:p.avatar||''}))}catch(e){}};
-
-// ---- локальный режим (без сервера): данные лежат в localStorage этого браузера ----
-const localUser=()=>{try{const u=JSON.parse(localStorage.getItem('pristalUser'));return u&&/^\d{5,25}$/.test(u.id)?u:null}catch(e){return null}};
-const lget=u=>{let l=null;try{l=JSON.parse(localStorage.getItem('pristalLocal'))}catch(e){}return(!l||l.id!==u.id)?{id:u.id,discord:u.name}:l};
-const lset=l=>{try{localStorage.setItem('pristalLocal',JSON.stringify(l))}catch(e){}};
-const lprof=(u,l)=>({id:u.id,discord:l.discord,discordAvatar:u.avatar||null,nickname:l.nickname||l.discord||'Игрок',avatar:l.av||null,minecraft:l.mc?{nick:l.mc,linkedAt:l.at||0}:null,pending:null,linkMode:'local'});
-function localApi(path,method,b){
-  const u=localUser();if(!u)throw Object.assign(new Error('Войдите через Discord.'),{status:401});
-  const l=lget(u);
-  if(path==='/api/me')return lprof(u,l);
-  if(path==='/api/profile'){
-    const nn=String(b.nickname||'').trim();
-    if(!/^[\p{L}\p{N} _.\-]{2,24}$/u.test(nn))throw new Error('Никнейм: 2–24 символа — буквы, цифры, пробел, _ . -');
-    if(b.avatar&&!AVS.includes(b.avatar))throw new Error('Такой аватарки нет.');
-    l.nickname=nn;l.av=b.avatar||null;lset(l);return lprof(u,l);
-  }
-  if(path==='/api/link/direct'){
-    if(!/^[A-Za-z0-9_]{3,16}$/.test(b.nick||''))throw new Error('Ник: 3–16 символов — латиница, цифры и _');
-    if(l.mc)throw new Error('Сначала отвяжите текущий ник.');
-    l.mc=b.nick;l.at=Math.floor(Date.now()/1000);lset(l);return lprof(u,l);
-  }
-  if(path==='/api/link'&&method==='DELETE'){delete l.mc;lset(l);return{ok:true}}
-  return{ok:true};
+(async()=>{
+const C=window.PRISTAL||{},app=document.getElementById('app'),nav=document.getElementById('nav'),toastEl=document.getElementById('toast');
+const say=s=>{toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),2600)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY){app.innerHTML='<section class="card login"><div class="symbol">⚙️</div><h1>Supabase не настроен</h1><p>Заполни SUPABASE_URL и SUPABASE_ANON_KEY в config.js, включи Discord Provider и выполни supabase/schema.sql. Инструкция: supabase/SETUP.md.</p><a class="btn" href="supabase/SETUP.md">Инструкция</a></section>';return}
+const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+let user,profile,inventory=[],equipped=[],badges=[],catalog=[];
+const login=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname,scopes:'identify'}});if(error)say(error.message)};
+const logout=async()=>{await sb.auth.signOut();location.reload()};
+async function load(){
+const {data,error}=await sb.auth.getUser();if(error)throw error;user=data.user;if(!user)return;
+await sb.rpc('sync_my_pristal_badges');
+const [p,i,e,b,c]=await Promise.all([
+sb.from('profiles').select('*').eq('user_id',user.id).single(),
+sb.from('user_inventory').select('*').eq('user_id',user.id),
+sb.from('profile_equipped').select('*').eq('user_id',user.id),
+sb.from('user_badges').select('badge_code,earned_at,badge_definitions(code,title,description,icon,rarity)').eq('user_id',user.id),
+sb.from('cosmetics').select('*').eq('active',true).order('sort_order')]);
+for(const x of [p,i,e,b,c])if(x.error)throw x.error;
+profile=p.data;inventory=i.data||[];equipped=e.data||[];badges=b.data||[];catalog=c.data||[];
 }
-
-async function api(path,method='GET',body){
-  if(LOCAL){try{return localApi(path,method,body||{})}catch(e){if(e.status===401)logout(false);throw e}}
-  const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(S()||'')},body:body?JSON.stringify(body):undefined});
-  let d={};try{d=await r.json()}catch(e){}
-  if(r.status===401&&path!=='/api/auth/logout')logout(false);
-  if(!r.ok)throw Object.assign(new Error(d.message||'Ошибка '+r.status),{status:r.status});
-  return d;
-}
-async function logout(call){
-  if(call&&API&&S()){try{await api('/api/auth/logout','POST')}catch(e){}}
-  try{localStorage.removeItem('pristalSession');localStorage.removeItem('pristalUser')}catch(e){}
-  P=null;render();
-}
-
-// modal
-const M=$('#m');
-function openM(node,cb){onClose=cb||null;$('#mbox').replaceChildren(node);M.classList.add('open')}
-function closeM(){M.classList.remove('open');if(onClose){const f=onClose;onClose=null;f()}}
-M.addEventListener('click',e=>{if(e.target===M)closeM()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&M.classList.contains('open'))closeM()});
-
-const note=(title,text,...extra)=>h('div',{class:'card center'},h('h1',{},title),h('p',{},text),...extra);
-const row=(k,v)=>h('div',{class:'row'},h('span',{},k),h('b',{},v));
-
-const COVERS=[['g1','linear-gradient(135deg,#2e1065,#a855f7)'],['g2','linear-gradient(135deg,#4c0519,#fb7185)'],['g3','linear-gradient(135deg,#083344,#22d3ee)'],['g4','linear-gradient(135deg,#14532d,#4ade80)'],['g5','linear-gradient(135deg,#7c2d12,#fb923c)'],['g6','linear-gradient(135deg,#1e1b4b,#38bdf8)'],
-  ...[1,2,3,4,5,6,7,8].map(n=>['b'+n,'linear-gradient(180deg,#0000,#0008),url(assets/backgrounds/bg'+n+'.jpg) center/cover'])];
-const getCover=()=>{try{const c=localStorage.getItem('pristalCover')||'';return COVERS.some(x=>x[0]===c)?c:''}catch(e){return ''}};
-const setCover=id=>{try{id?localStorage.setItem('pristalCover',id):localStorage.removeItem('pristalCover')}catch(e){}};
-const flag=k=>{try{return !!localStorage.getItem(k)}catch(e){return false}};
-const friends=()=>{let n=0;for(const k of['pristalFriends','pristalFriends1']){try{n+=(JSON.parse(localStorage.getItem(k))||[]).length}catch(e){}}return n};
-const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-let TAB='overview';
-
-function burst(silent){
-  if(!silent&&window.PristalAudio)PristalAudio.play('sparkle');
-  if(reduced())return;
-  const c=h('div',{class:'conf'});c.style.left=innerWidth/2+'px';c.style.top=innerHeight/3+'px';document.body.append(c);
-  const cols=['#a855f7','#22d3ee','#fde047','#fb7185','#4ade80','#ffffff'];
-  for(let i=0;i<36;i++){const a=Math.random()*6.283,d=80+Math.random()*180,e=h('i');e.style.cssText='background:'+cols[i%6]+';--dx:'+Math.cos(a)*d+'px;--dy:'+(Math.sin(a)*d+60)+'px;--r:'+(Math.random()*720-360)+'deg';c.append(e)}
-  setTimeout(()=>c.remove(),1300);
-}
-function countUp(el,pct){
-  if(reduced()){el.style.setProperty('--p',pct);el.firstChild.textContent=pct+'%';return}
-  let t0=0;const f=n=>{t0=t0||n;const k=Math.min((n-t0)/900,1),e=1-Math.pow(1-k,3);el.style.setProperty('--p',pct*e);el.firstChild.textContent=Math.round(pct*e)+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
-}
-function skinImg(n){const im=h('img',{src:'https://minotar.net/armor/body/'+encodeURIComponent(n)+'/180.png',alt:'Скин '+n});im.onerror=()=>im.replaceWith(h('div',{class:'ph'},n[0].toUpperCase()));return im}
-
-// ---------------- достижения ----------------
-const lsj=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
-const raw=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const setFlag=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
-const RC={common:'#94a3b8',rare:'#38bdf8',epic:'#c084fc',secret:'#f59e0b',legend:'#fde047'};
-const RL={common:'Обычное',rare:'Редкое',epic:'Эпическое',secret:'Секретное',legend:'Легендарное'};
-let BF='all';
-function achievements(x){
-  const A=(id,icon,name,hint,rar,done,cur,max,tip)=>({id,icon,name,hint,rar,done:!!done,cur,max,tip});
-  const pages=['index','about','participants','profile'].filter(n=>flag('pristalSeen:'+n)).length;
-  const r1=lsj('pristalRead:pristalWants',[]).length,r2=lsj('pristalRead:pristalWants2',[]).length;
-  const th=raw('pristalTheme'),bg=raw('pristalBg');
-  const list=[
-    A('connected','🎮','На связи','Войти через Discord','common',true),
-    A('renamed','✏️','Своё имя','Сменить никнейм на сайте','common',flag('pristalRenamed')),
-    A('styled','🎨','Со стилем','Выбрать аватарку из галереи','common',!!P.avatar),
-    A('designer','🌈','Дизайнер','Выбрать обложку профиля','common',!!x.cv),
-    A('player','⛏️','Игрок','Привязать Minecraft-ник','common',x.linked),
-    A('stylist','💅','Стилист','Сменить тему или фон сайта кнопкой «Стиль сайта» на главной','common',(th&&th!=='violet')||(bg&&bg!=='all')),
-    A('explorer','🧭','Исследователь','Заглянуть на все страницы: главная, «О нас», «Участники», профиль','common',pages>=4,pages,4),
-    A('phonk','🔔','Фонкер','Включить фонк в профиле','common',flag('pristalPhonkEver')),
-    A('s1','🌱','Первый сезон','Привязать ник из списка игроков 1 сезона','rare',x.in1),
-    A('s2','🔥','Второй сезон','Привязать ник из списка игроков 2 сезона','rare',x.in2),
-    A('social','⭐','Общительный','Отметить 3 игроков звёздочкой на странице «О нас»','rare',x.fr>=3,Math.min(x.fr,3),3),
-    A('historian','📖','Историк','Прочитать все 11 слайдов истории Pristal в «О нас»','rare',r1>=11,Math.min(r1,11),11),
-    A('chronicler','🗞️','Хронист','Прочитать все 13 слайдов истории PristalHard (часть 2)','rare',r2>=13,Math.min(r2,13),13),
-    A('witness','📈','Свидетель рекорда','Дождаться, пока в «О нас» набежит пик онлайна','rare',flag('pristalPeak')),
-    A('wants','🎯','Всё и сразу','Отметить все 6 карточек в блоке «Что нас ждёт?» или «Что ты запомнишь?»','rare',lsj('pristalWants',[]).length>=6||lsj('pristalWants2',[]).length>=6),
-    A('builder','✅','Прораб','Отметить все пункты чек-листа в «О нас»','rare',flag('pristalChecked')),
-    A('crowd','🎉','Душа компании','Отметить 10 игроков звёздочкой','epic',x.fr>=10,Math.min(x.fr,10),10),
-    A('perfect','💎','Перфекционист','Заполнить профиль на 100%','epic',x.done>=x.total),
-    A('spectator','☠️','Шестой попытки не будет','Потерять все 5 жизней в симуляторе (часть 2 «О нас»)','epic',flag('pristalDeath')),
-    A('owl','🦉','Ночная сова','Заглянуть в профиль ночью','secret',flag('pristalOwl'),0,0,'Иногда сюда стоит заглянуть, когда все спят'),
-    A('konami','🕹️','Секретный код','Ввести классический код с клавиатуры','secret',flag('pristalKonami'),0,0,'Классика 1986 года: восемь стрелок и две буквы'),
-    A('selfie','🌀','Селфи-мастер','Быстро нажать на свою аватарку 7 раз','secret',flag('pristalSelfie'),0,0,'Твоя аватарка любит внимание'),
-  ];
-  return [...list,A('legend','🏆','Легенда','Получить все остальные достижения','legend',list.every(a=>a.done))];
-}
-function achCard(a){
-  const hid=a.rar==='secret'&&!a.done;
-  return h('button',{class:'badge '+(a.done?'on':'off'),style:'--rc:'+RC[a.rar],onclick:()=>{toast(hid?'🔒 Секретное достижение. Подсказка: '+a.tip:(a.done?'✓ ':'🔒 ')+a.name+': '+a.hint);if(a.done)burst()}},
-    h('em',{},RL[a.rar]),h('i',{},hid?'❓':a.icon),h('b',{},hid?'???':a.name),
-    a.max&&!a.done?h('div',{class:'bar'},h('span',{style:'width:'+Math.round(a.cur/a.max*100)+'%'})):null,
-    h('small',{},a.done?'Получено':(a.max?a.cur+' / '+a.max:'Закрыто')));
-}
-function announce(bd){
-  const ids=bd.filter(a=>a.done).map(a=>a.id),prev=lsj('pristalBadgesSeen',null);
-  try{localStorage.setItem('pristalBadgesSeen',JSON.stringify(ids))}catch(e){}
-  if(!prev)return; // первый запуск: запоминаем уже имеющиеся, чтобы не засыпать уведомлениями
-  const fresh=bd.filter(a=>a.done&&!prev.includes(a.id));
-  if(fresh.length)setTimeout(()=>{toast(fresh.length===1?'🏅 Новое достижение: '+fresh[0].name+'!':'🏅 Новых достижений: '+fresh.length+'!');if(window.PristalAudio)PristalAudio.play('level');burst(true)},500);
-}
-let taps=0,tapT=0;
-function tapAv(e){
-  const n=Date.now();taps=n-tapT<1500?taps+1:1;tapT=n;
-  e.target.classList.remove('spin');void e.target.offsetWidth;e.target.classList.add('spin');
-  if(taps>=7&&!flag('pristalSelfie')){setFlag('pristalSelfie');taps=0;render()}
-}
-const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];let kp=[];
-addEventListener('keydown',e=>{kp=[...kp,e.code].slice(-KON.length);if(kp.join()===KON.join()&&!flag('pristalKonami')){setFlag('pristalKonami');render()}});
-setFlag('pristalSeen:profile');
-if(new Date().getHours()<5)setFlag('pristalOwl');
-
-const phonkOn=()=>flag('pristalPhonk');
-function setPhonk(on){
-  try{on?localStorage.setItem('pristalPhonk','1'):localStorage.removeItem('pristalPhonk')}catch(e){}
-  if(on)setFlag('pristalPhonkEver');
-  if(window.PristalAudio){if(on){PristalAudio.setMusic(true);PristalAudio.play('boom')}else PristalAudio.play('off')}
-  toast(on?'🔥 Фонк включён':'Фонк выключен — музыка снова по вкладкам');
-  render();
-}
+const own=id=>inventory.find(x=>x.cosmetic_id===id),equip=kind=>equipped.find(x=>x.kind===kind)?.cosmetic_id,item=id=>catalog.find(x=>x.id===id);
+function loginView(){nav.innerHTML='';app.innerHTML='<section class="card login"><div class="symbol">✦</div><div class="eyebrow">Pristal player account</div><h1>Твой игровой профиль</h1><p>Войди через Discord, чтобы сохранить уровень, достижения, Prist и украшения на всех устройствах.</p><button class="btn primary" id="loginBtn">Войти через Discord</button></section>';document.getElementById('loginBtn').onclick=login}
 function render(){
-  const v=$('#view'),chip=$('#authBox');chip.replaceChildren();
-  document.body.classList.toggle('phonk',phonkOn());
-  {const tk=phonkOn()?'profile_phonk':(({overview:'profile',mc:'profile_mc',badges:'profile_badges',style:'profile_style'})[TAB]||'profile');if(window.PristalAudio)PristalAudio.setTrack(tk);else window.PRISTAL_TRACK=tk}
-  if(!(LOCAL?localUser():S()))return v.replaceChildren(note('Войдите через Discord','Профиль доступен после входа через Discord.',h('a',{class:'btn primary',href:'./?login=1'},'Войти через Discord')));
-  if(!P)return v.replaceChildren(note('Загрузка…','Получаем твой профиль.'));
-  chip.append(h('div',{class:'me-chip'},h('img',{src:avSrc(P),alt:'',onerror:fb}),h('span',{},P.nickname)));
-  const linked=!!P.minecraft,nick=linked?P.minecraft.nick:'',mc=nick.toLowerCase(),cv=getCover(),fr=friends();
-  const in1=linked&&S1.has(mc),in2=linked&&S2.has(mc);
-  const st=[['Войти через Discord',true],['Придумать своё имя',flag('pristalRenamed'),editModal],['Выбрать аватарку',!!P.avatar,editModal],['Привязать Minecraft',linked,linkModal],['Выбрать обложку',!!cv,()=>{TAB='style';render()}]];
-  const done=st.filter(s=>s[1]).length,pct=Math.round(done/st.length*100);
-  const bd=achievements({linked,cv,fr,in1,in2,done,total:st.length}),got=bd.filter(a=>a.done).length;
-  announce(bd);
-
-  const cover=h('div',cv?{class:'cover',style:'--cv:'+COVERS.find(x=>x[0]===cv)[1]}:{class:'cover'},h('button',{class:'btn edit-cv',onclick:()=>{TAB='style';render()}},'🎨 Обложка'));
-  const hero=h('div',{class:'hero'},
-    h('div',{class:'hero-in'},
-      h('div',{class:'av-wrap'},h('div',{class:'ring'}),h('img',{class:'big-av',src:avSrc(P),alt:'Аватарка',title:'Нажми на меня 😉',onerror:fb,onclick:tapAv})),
-      h('div',{class:'who'},h('h1',{},P.nickname),h('p',{class:'handle'},'@'+P.discord),
-        h('div',{class:'tags'},h('span',{class:'pill '+(linked?'on':'off')},linked?'Привязан':'Не привязан'),linked?h('span',{class:'tag'},'⛏ '+nick):null,in1?h('span',{class:'tag'},'🌱 1 сезон'):null,in2?h('span',{class:'tag'},'🔥 2 сезон'):null))),
-    h('div',{class:'btns',style:'margin-top:18px'},
-      linked?null:h('button',{class:'btn primary',onclick:linkModal},'Привязать Minecraft'),
-      h('button',{class:'btn'+(linked?' primary':''),onclick:editModal},'Изменить профиль'),
-      h('button',{class:'btn'+(phonkOn()?' primary':''),'data-sfx':'none',title:'Фонк в профиле',onclick:()=>setPhonk(!phonkOn())},phonkOn()?'🔥 Фонк':'🎧 Фонк',phonkOn()?h('span',{class:'eq'},h('i'),h('i'),h('i'),h('i')):null),
-      h('button',{class:'btn',onclick:()=>logout(true)},'Выйти')));
-  const wrap=h('div',{class:'prof2'},cover,hero);
-  if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduced()){
-    wrap.addEventListener('mousemove',e=>{const r=wrap.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;wrap.style.transform='perspective(1000px) rotateY('+x*4+'deg) rotateX('+(-y*3)+'deg)'});
-    wrap.addEventListener('mouseleave',()=>{wrap.style.transform=''});
-  }
-  const tabs=h('div',{class:'tabs'},...[['overview','🏠 Обзор'],['mc','⛏ Minecraft'],['badges','🏅 Значки'],['style','🎨 Оформление']].map(([k,t])=>h('button',{class:'tab'+(TAB===k?' on':''),onclick:()=>{TAB=k;render()}},t)));
-  let panel,pc=null;
-  if(TAB==='overview'){
-    pc=h('div',{class:'pct'},h('b',{},'0%'));
-    const tile=(a,b)=>h('div',{class:'tile'},h('b',{},String(a)),h('span',{},b));
-    panel=h('div',{class:'panel'},
-      h('div',{class:'grid2'},
-        h('div',{class:'card ringcard'},pc,h('div',{},h('b',{},'Профиль заполнен'),h('p',{class:'sub'},done+' из '+st.length+' шагов'))),
-        h('div',{class:'card'},h('h2',{style:'margin-bottom:12px'},'Что дальше?'),h('div',{class:'steps2'},...st.map(([t,d,f])=>h('button',{class:'step'+(d?' done':''),onclick:d?null:f},h('i',{},d?'✓':'•'),t))))),
-      h('div',{class:'tiles'},tile(got+'/'+bd.length,'значков'),tile(fr,'друзей ⭐'),tile(pct+'%','заполнено')),
-      h('div',{class:'card',style:'margin-top:16px'},h('div',{class:'rows'},row('Discord-аккаунт',P.discord),row('Minecraft-никнейм',linked?nick:'—'),
-        h('div',{class:'row'},h('span',{},'Статус привязки'),h('span',{class:'pill '+(linked?'on':'off')},linked?'Привязан':'Не привязан'))),
-        linked&&P.linkMode!=='plugin'?h('p',{class:'hint'},'Ник указан вручную и не подтверждён игровым сервером.'):null));
-  }else if(TAB==='mc'){
-    const sr=(l,y)=>h('div',{class:'row'},h('span',{},l),h('b',{},y?'есть в списке игроков ✓':'нет в списке'));
-    panel=h('div',{class:'panel card'},linked
-      ?h('div',{class:'mc'},h('div',{class:'skin'},skinImg(nick)),
-        h('div',{},h('h2',{},nick),h('p',{class:'sub'},'Привязан к профилю «'+P.nickname+'»'),
-          h('div',{class:'rows'},sr('🌱 Первый сезон',in1),sr('🔥 Второй сезон',in2)),
-          h('div',{class:'btns'},h('button',{class:'btn',onclick:()=>copy(nick)},'Копировать ник'),MC?h('button',{class:'btn',onclick:()=>copy(MC)},'Копировать IP сервера'):null,h('button',{class:'btn danger',onclick:unlinkModal},'Отвязать Minecraft'))))
-      :h('div',{class:'center'},h('h1',{},'Minecraft не привязан'),h('p',{},'Привяжи ник — появятся скин, значки сезонов и быстрые кнопки.'),h('button',{class:'btn primary',onclick:linkModal},'Привязать Minecraft')));
-  }else if(TAB==='badges'){
-    const vis=bd.filter(a=>BF==='all'||(BF==='done'?a.done:!a.done));
-    panel=h('div',{class:'panel'},
-      h('div',{class:'card'},h('div',{class:'row'},h('span',{},'Получено достижений'),h('b',{},got+' из '+bd.length)),h('div',{class:'bar'},h('span',{style:'width:'+Math.round(got/bd.length*100)+'%'})),
-        h('div',{class:'chips2'},...[['all','Все'],['done','Полученные'],['todo','Закрытые']].map(([k,t])=>h('button',{class:'chip'+(BF===k?' on':''),onclick:()=>{BF=k;render()}},t)))),
-      h('div',{class:'bd',style:'margin-top:14px'},...vis.map(achCard)));
-  }else{
-    panel=h('div',{class:'panel card'},h('h2',{},'Обложка профиля'),h('p',{class:'sub'},'Выбор применяется сразу и хранится в этом браузере.'),
-      h('div',{class:'covers'},...COVERS.map(([id,css])=>h('button',{class:'cv'+(cv===id?' on':''),style:'background:'+css+';background-size:cover;background-position:center','aria-label':'Обложка',onclick:()=>{setCover(id);render();toast('Обложка применена')}}))),
-      h('div',{class:'btns'},h('button',{class:'btn',onclick:()=>{setCover(COVERS[Math.floor(Math.random()*COVERS.length)][0]);render();toast('Случайная обложка 🎲')}},'🎲 Случайная'),h('button',{class:'btn',onclick:()=>{setCover('');render()}},'Сбросить')),
-      h('h2',{style:'margin-top:22px'},'Музыка профиля'),h('p',{class:'sub'},'Выбери, что играет в профиле (громкость и выключение — кнопка 🔊 слева внизу).'),
-      h('div',{class:'btns'},h('button',{class:'btn'+(phonkOn()?'':' primary'),onclick:()=>{if(phonkOn())setPhonk(false)}},'🎵 По вкладкам'),h('button',{class:'btn'+(phonkOn()?' primary':''),'data-sfx':'none',onclick:()=>{if(!phonkOn())setPhonk(true)}},'🔥 Фонк')),
-      h('p',{class:'sub',style:'margin-top:14px'},'Аватарку и никнейм меняются кнопкой «Изменить профиль».'));
-  }
-  v.replaceChildren(...(LOCAL?[h('p',{class:'hint'},'Локальный режим: профиль и привязка хранятся только в этом браузере — на других устройствах их не будет, а уникальность ников не проверяется. Подключить общий сервер можно позже (см. README).')]:[]),wrap,tabs,panel);
-  if(pc)countUp(pc,pct);
+const earned=badges.map(x=>x.badge_definitions).filter(Boolean),photo=profile.avatar_url||user.user_metadata.avatar_url||'https://cdn.discordapp.com/embed/avatars/0.png',avatarSource=av?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="g"><stop stop-color="#9333ea"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs><rect width="160" height="160" rx="28" fill="url(#g)"/><text x="80" y="106" text-anchor="middle" font-size="82">'+esc(av.preview)+'</text></svg>'):photo,pct=Math.min(100,Math.round(profile.xp_in_level/profile.xp_to_next*100)),bg=item(equip('background')),av=item(equip('avatar'));
+nav.innerHTML='<a class="btn" href="./">На сайт</a> <button class="btn" id="logout">Выйти</button>';document.getElementById('logout').onclick=logout;
+app.innerHTML=`
+<div class="eyebrow">PRISTAL PLAYER ACCOUNT</div><h1 class="heading">Личный кабинет</h1><p class="muted">Твой профиль, достижения и коллекция украшений.</p>
+<section class="card profile"><div class="cover" id="cover"></div><div class="profile-body">
+<div class="identity"><img class="avatar" id="avatar" src="${esc(avatarSource)}" alt="Аватар"><div class="who"><h1>${esc(profile.username)}</h1><div class="subline">Discord ID: ${esc(profile.discord_id)} · В Pristal с ${new Date(profile.created_at).toLocaleDateString('ru-RU')}</div><div class="tags">${earned.map(b=>'<span class="tag">'+esc(b.icon)+' '+esc(b.title)+'</span>').join('')}${item(equip('badge'))?'<span class="tag">'+esc(item(equip('badge')).preview)+' '+esc(item(equip('badge')).title)+'</span>':''}</div></div></div>
+<div class="stats"><div class="stat"><small>Уровень</small><b>⭐ ${profile.level}</b></div><div class="stat"><small>Баланс Prist</small><b class="gold">✦ ${Number(profile.prist_balance).toLocaleString('ru-RU')}</b></div><div class="stat"><small>Зачислено рублей</small><b class="green">₽ ${Number(profile.rubles_credited).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})}</b></div><div class="stat"><small>Всего опыта</small><b>⚡ ${Number(profile.xp_total).toLocaleString('ru-RU')} XP</b></div></div>
+<div class="xp"><div class="xphead"><b>Уровень ${profile.level}</b><span class="muted">${profile.xp_in_level} / ${profile.xp_to_next} XP до следующего уровня</span></div><div class="bar"><span style="width:${pct}%"></span></div><div class="subline" style="margin-top:7px">Стоимость следующего уровня постепенно растёт — по принципу уровней Steam.</div></div>
+</div></section>
+<div class="tabs"><button class="tab active" data-tab="overview">Обзор</button><button class="tab" data-tab="badges">Значки</button><button class="tab" data-tab="shop">Украшения</button><button class="tab" data-tab="history">Покупки</button></div>
+<section class="panel active" id="panel-overview"><div class="grid">
+<article class="item"><div class="preview">🪪</div><h3>Discord-профиль</h3><p>Авторизация через Discord OAuth. Discord ID хранится в Supabase.</p><span class="tag">Подключён</span></article>
+<article class="item"><div class="preview">🌱</div><h3>Значки аккаунта</h3><p>Новичок выдаётся при регистрации. Через шесть месяцев доступен значок «Уверенный пользователь».</p><span class="tag">${earned.length} получено</span></article>
+<article class="item"><div class="preview">💳</div><h3>Зачислено рублей</h3><p>Отображается только сумма подтверждённых пополнений. Это не баланс Prist.</p><span class="tag">Платежи подтверждены сервером</span></article></div>
+<div class="card" style="margin-top:13px"><h2 style="margin:0">Minecraft-профиль</h2><p class="muted">Сохрани игровой ник. Для подтверждённой привязки потребуется интеграция с Minecraft-плагином.</p><div class="formrow"><input id="mc" maxlength="16" placeholder="Minecraft-ник" value="${profile.minecraft_nick||''}"><button class="btn primary" id="saveMc">Сохранить</button></div></div></section>
+<section class="panel" id="panel-badges"><div class="notice">Системные значки выдаются за события аккаунта. Значки с пометкой «Магазин» приобретаются за Prist.</div><div class="badgegrid" id="badgegrid"></div></section>
+<section class="panel" id="panel-shop"><div class="notice">Покупка атомарно списывает Prist и добавляет предмет в твой инвентарь. Цену проверяет база данных.</div><div class="tabs" style="margin-top:0"><button class="tab active" data-filter="all">Все</button><button class="tab" data-filter="avatar">Аватары</button><button class="tab" data-filter="background">Фоны</button><button class="tab" data-filter="badge">Значки</button></div><div class="grid" id="shopgrid"></div></section>
+<section class="panel" id="panel-history"><div class="card"><h2 style="margin-top:0">Мои покупки</h2><div class="history" id="history"></div></div></section>`;
+document.getElementById('avatar').style.boxShadow=av?'0 0 0 3px #c084fc,0 0 30px #a855f799':'none';
+if(bg){document.getElementById('cover').style.background=({bg_aurora:'radial-gradient(circle at 70% 20%,#67e8f9aa,transparent 32%),linear-gradient(120deg,#092b45,#34205f)',bg_nether:'radial-gradient(circle at 70% 20%,#fb923c88,transparent 32%),linear-gradient(120deg,#4b1010,#160d1d)',bg_end:'radial-gradient(circle at 70% 20%,#c084fcaa,transparent 32%),linear-gradient(120deg,#100b2d,#1d2852)'})[bg.id]||''}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+b.dataset.tab))});
+document.getElementById('saveMc').onclick=async()=>{const nick=document.getElementById('mc').value.trim();if(nick&&!/^[A-Za-z0-9_]{3,16}$/.test(nick)){say('Ник: 3–16 латинских букв, цифр или _');return}const {error}=await sb.rpc('set_my_minecraft_nick',{p_nick:nick||null});say(error?(error.message.includes('minecraft_nick_already_linked')?'Этот Minecraft-ник уже привязан к другому аккаунту':error.message):'Ник сохранён')};
+renderBadges();renderShop('all');renderHistory();
 }
-
-function simpleLinkModal(){
-  const inp=h('input',{placeholder:'Например, Steve_123',maxlength:'16',autocomplete:'off',autocapitalize:'off',spellcheck:'false'}),err=h('p',{class:'err'});
-  const go=async()=>{err.textContent='';try{P=await api('/api/link/direct','POST',{nick:inp.value.trim()});syncUser(P);closeM();render();(toast('Minecraft привязан: '+P.minecraft.nick),burst())}catch(e){err.textContent=e.message;if(window.PristalAudio)PristalAudio.play('error')}};
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-  openM(h('div',{},h('h2',{},'Привязать Minecraft'),
-    h('p',{class:'sub'},'Введи ник, под которым играешь на сервере. Подойдёт и пиратский аккаунт — лицензия не нужна. Ник сохраняется как указан и игровым сервером не проверяется.'+(LOCAL?' Данные хранятся только в этом браузере.':' Один ник можно привязать только к одному аккаунту.')),
-    inp,err,h('div',{class:'btns'},h('button',{class:'btn primary',onclick:go},'Привязать'),h('button',{class:'btn',onclick:closeM},'Отмена'))));
-  setTimeout(()=>inp.focus(),50);
+function renderBadges(){
+const earned=new Set(badges.map(x=>x.badge_code)),defs=[{code:'newcomer',title:'Новичок',description:'Выдаётся автоматически при первой регистрации через Discord.',icon:'🌱'},{code:'confident_user',title:'Уверенный пользователь',description:'Выдаётся автоматически спустя шесть календарных месяцев после регистрации.',icon:'⭐'}];
+document.getElementById('badgegrid').innerHTML=defs.map(b=>'<article class="badgecard '+(earned.has(b.code)?'earned':'locked')+'"><div class="preview">'+b.icon+'</div><h3>'+b.title+'</h3><p>'+b.description+'</p><p style="margin-top:8px">'+(earned.has(b.code)?'Получен':'Пока не получен')+'</p></article>').join('')+catalog.filter(x=>x.kind==='badge').map(x=>'<article class="badgecard '+(own(x.id)?'earned':'locked')+'"><div class="preview">'+esc(x.preview)+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description)+'</p><p style="margin-top:8px">'+(own(x.id)?'Куплен за '+own(x.id).price_paid+' Prist':'Магазин · '+x.price_prist+' Prist')+'</p></article>').join('');
 }
-
-function linkModal(){
-  if(P.linkMode!=='plugin')return simpleLinkModal();
-  let poll=null,tick=null;const box=h('div');
-  const stop=()=>{clearInterval(poll);clearInterval(tick)};
-  function step1(msg=''){
-    stop();
-    const inp=h('input',{placeholder:'Например, Steve_123',maxlength:'16',autocomplete:'off',autocapitalize:'off',spellcheck:'false'}),err=h('p',{class:'err'},msg);
-    const go=async()=>{err.textContent='';try{step2(await api('/api/link/start','POST',{nick:inp.value.trim()}))}catch(e){err.textContent=e.message;if(window.PristalAudio)PristalAudio.play('error')}};
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-    box.replaceChildren(h('h2',{},'Привязать Minecraft'),h('p',{class:'sub'},'Введи ник, под которым играешь на сервере. Лицензия Minecraft не нужна — ник подтверждается командой в игре.'),inp,err,
-      h('div',{class:'btns'},h('button',{class:'btn primary',onclick:go},'Получить код'),h('button',{class:'btn',onclick:closeM},'Отмена')));
-    setTimeout(()=>inp.focus(),50);
-  }
-  function step2(d){
-    stop();const left=h('b',{class:'cd'});
-    const upd=()=>{const s=Math.max(0,d.expiresAt-Math.floor(Date.now()/1000));left.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s)step1('Код истёк. Создай новый.')};
-    tick=setInterval(upd,1000);upd();
-    poll=setInterval(async()=>{try{const p=await api('/api/me');if(p.minecraft){P=p;syncUser(P);closeM();render();(toast('Minecraft привязан: '+P.minecraft.nick),burst())}}catch(e){}},3000);
-    box.replaceChildren(h('h2',{},'Подтверди ник '+d.nick),h('span',{class:'sub'},'Твой код (действует 5 минут):'),h('div',{class:'code'},d.code),
-      h('ol',{class:'steps'},h('li',{},'Зайди на сервер ',MC?h('b',{},MC):'',' под ником ',h('b',{},d.nick),'.'),h('li',{},'Выполни команду в игре:')),
-      h('div',{class:'cmd'},h('span',{},d.command),h('button',{class:'btn',onclick:()=>copy(d.command)},'Копировать')),
-      h('p',{class:'sub',style:'margin-top:12px'},'Осталось: ',left,'. Страница обновится сама, когда сервер подтвердит ник.'),
-      h('div',{class:'btns'},h('button',{class:'btn',onclick:async()=>{stop();try{await api('/api/link/cancel','POST')}catch(e){}closeM()}},'Отмена')));
-  }
-  openM(box,stop);step1();
+function renderShop(filter){
+const grid=document.getElementById('shopgrid');grid.innerHTML=catalog.filter(x=>filter==='all'||x.kind===filter).map(x=>{const has=own(x.id),on=equip(x.kind)===x.id;return '<article class="item"><div class="preview">'+esc(x.preview)+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description)+'</p><div class="itemfoot"><span class="price">✦ '+Number(x.price_prist).toLocaleString('ru-RU')+' Prist</span>'+(has?'<button class="btn" data-equip="'+esc(x.id)+'" '+(on?'disabled':'')+'>'+(on?'Надето':'Надеть')+'</button>':'<button class="btn primary" data-buy="'+esc(x.id)+'">Купить</button>')+'</div></article>'}).join('')||'<p class="muted">В этой категории пока пусто.</p>';
+grid.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>purchase(b.dataset.buy));grid.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>wear(b.dataset.equip));
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderShop(b.dataset.filter)});
 }
-
-function unlinkModal(){
-  const err=h('p',{class:'err'});
-  openM(h('div',{},h('h2',{},'Отвязать Minecraft?'),h('p',{class:'sub'},'Ник '+P.minecraft.nick+' будет отвязан от твоего профиля. Потом его можно привязать снова или привязать другой.'),err,
-    h('div',{class:'btns'},
-      h('button',{class:'btn danger',onclick:async()=>{try{await api('/api/link','DELETE',{confirm:true});P=await api('/api/me');closeM();render();toast('Minecraft отвязан')}catch(e){err.textContent=e.message;if(window.PristalAudio)PristalAudio.play('error')}}},'Да, отвязать'),
-      h('button',{class:'btn',onclick:closeM},'Отмена'))));
-}
-
-function editModal(){
-  let nick=P.nickname,av=P.avatar||null;
-  const img=h('img',{alt:'',src:avSrc({...P,avatar:av}),onerror:fb}),name=h('b',{},nick),err=h('p',{class:'err'}),inp=h('input',{value:nick,maxlength:'24',autocomplete:'off'}),gal=h('div',{class:'gal'});
-  inp.addEventListener('input',()=>{nick=inp.value;name.textContent=nick.trim()||'…'});
-  const mark=()=>{[...gal.children].forEach(b=>b.classList.toggle('on',b.dataset.a===(av||'')));img.src=avSrc({...P,avatar:av})};
-  [null,...AVS].forEach(a=>gal.append(h('button',{type:'button','data-a':a||'',title:a?'Аватарка':'Как в Discord','aria-label':a?'Аватарка '+a:'Как в Discord',onclick:()=>{av=a;mark()}},h('img',{src:a?'assets/avatars/'+a+'.webp':avSrc({...P,avatar:null}),alt:'',onerror:fb}))));
-  mark();
-  const save=async()=>{err.textContent='';const was=P.nickname;try{P=await api('/api/profile','PUT',{nickname:nick.trim(),avatar:av});if(P.nickname!==was){try{localStorage.setItem('pristalRenamed','1')}catch(e){}}syncUser(P);closeM();render();toast('Профиль сохранён');burst()}catch(e){err.textContent=e.message;if(window.PristalAudio)PristalAudio.play('error')}};
-  openM(h('div',{},h('h2',{},'Изменить профиль'),h('div',{class:'preview'},img,name),h('label',{class:'sub'},'Никнейм на сайте'),inp,h('span',{class:'sub',style:'margin-top:10px'},'Аватарка (первая — как в Discord)'),gal,h('button',{class:'btn',type:'button',style:'margin-bottom:12px',onclick:()=>{av=AVS[Math.floor(Math.random()*AVS.length)];mark()}},'🎲 Случайная аватарка'),err,
-    h('div',{class:'btns'},h('button',{class:'btn primary',onclick:save},'Сохранить'),h('button',{class:'btn',onclick:closeM},'Отмена'))));
-}
-
-render();
-if(LOCAL?localUser():(API&&S()))api('/api/me').then(p=>{P=p;syncUser(p);render()}).catch(e=>{if(e.status!==401)$('#view').replaceChildren(note('Сервер профилей недоступен','Попробуй обновить страницу чуть позже.'))});
+function renderHistory(){document.getElementById('history').innerHTML=[...inventory].sort((a,b)=>new Date(b.purchased_at)-new Date(a.purchased_at)).map(x=>'<div class="historyrow"><span>'+esc(item(x.cosmetic_id)?.preview||'🎁')+' '+esc(item(x.cosmetic_id)?.title||x.cosmetic_id)+'<small class="subline" style="display:block">'+new Date(x.purchased_at).toLocaleString('ru-RU')+'</small></span><b>−'+x.price_paid+' Prist</b></div>').join('')||'<p class="muted">Покупок пока нет.</p>'}
+async function purchase(id){const {error}=await sb.rpc('buy_pristal_cosmetic',{p_cosmetic_id:id});if(error){say(error.message==='insufficient_prist'?'Недостаточно Prist':error.message);return}await load();render();document.querySelector('[data-tab=shop]').click();say('Покупка совершена')}
+async function wear(id){const {error}=await sb.rpc('equip_pristal_cosmetic',{p_cosmetic_id:id});if(error){say(error.message);return}await load();render();document.querySelector('[data-tab=shop]').click();say('Украшение применено')}
+try{await load();if(user)render();else loginView()}catch(e){console.error(e);app.innerHTML='<section class="card login"><div class="symbol">⚠️</div><h1>Не удалось загрузить профиль</h1><p>'+String(e.message||e)+'</p><button class="btn" onclick="location.reload()">Повторить</button></section>'}
+sb.auth.onAuthStateChange(async ev=>{if(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'){try{await load();if(user)render()}catch(e){console.error(e)}}else if(ev==='SIGNED_OUT')loginView()});
 })();
-</script>
-<script src="navmenu.js" defer></script>
-<script src="audio.js" data-track="profile" defer></script>
-</body>
-</html>
+</script></body></html>
