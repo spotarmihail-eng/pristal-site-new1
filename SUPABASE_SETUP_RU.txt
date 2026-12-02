@@ -76,18 +76,18 @@ https://spotarmihail-eng.github.io/pristal-site-new1/account.html
 https://supabase.com/docs/guides/auth/social-sign-in/auth-discord
 https://supabase.com/docs/guides/database/postgres/row-level-security
 
-8. DISCORD NEWS FEED (КАНАЛ 1486375854006206494)
--------------------------------------------------
-В репозитории есть автоматическая синхронизация новостей: .github/workflows/discord-news.yml.
-1) Добавь Discord-бота на сервер, где находится канал 1486375854006206494.
-2) Разреши ему View Channel и Read Message History.
-3) В GitHub открой Settings -> Secrets and variables -> Actions -> New repository secret.
-4) Создай секрет DISCORD_BOT_TOKEN со значением токена бота. Не коммить токен в файлы.
-5) Запусти Actions -> Sync Pristal Discord news -> Run workflow. Дальше синхронизация запланирована каждые 10 минут.
-Для работы workflow в настройках GitHub Actions разреши workflows создавать/обновлять содержимое репозитория (Contents: Read and write).
-Сама лента использует безопасное текстовое отображение сообщений; HTML из Discord не исполняется.
+8. НОВОСТИ DISCORD — ВРЕМЕННО ОТКЛЮЧЕНЫ
+----------------------------------------
+Автоматическое получение новостей из Discord сейчас отключено.
+- На главной странице оставлен обычный раздел «Новости Pristal» с анонсом открытия анархии.
+- GitHub Actions больше не запускает Discord API и не использует расписание синхронизации новостей.
+- Workflow .github/workflows/discord-news.yml оставлен как заглушка и не запускается при обычных коммитах в main.
+- Скрипт синхронизации новостей и отдельная Discord-лента на главной странице удалены.
+- Поэтому Discord-боту пока не нужны права на чтение новостного канала ради сайта; ошибка HTTP 403 Missing Access не должна повторяться из-за новостной ленты.
 
-Таблица discord_records — отдельный журнал ID Discord-сообщений/событий. Лента новостей синхронизируется в news.json для GitHub Pages; запись в discord_records предназначена для будущего доверенного бота/Edge Function и не открыта браузерным пользователям.
+Чтобы снова подключить новости из Discord, это нужно будет сделать отдельно после проверки прав бота на нужный канал.
+
+Таблица discord_records остаётся отдельным журналом ID Discord-сообщений/событий и не используется для вывода новостей на сайт.
 
 9. СОХРАНЕНИЕ ID DISCORD-ЗАПИСЕЙ В SUPABASE
 -------------------------------------------
@@ -98,7 +98,7 @@ https://supabase.com/docs/guides/database/postgres/row-level-security
 2) Разверни функцию: supabase functions deploy sync-discord-records --no-verify-jwt
 3) Установи секреты функции: supabase secrets set DISCORD_BOT_TOKEN=<BOT_TOKEN> DISCORD_CHANNEL_ID=1486375854006206494 DISCORD_SYNC_SECRET=<LONG_RANDOM_SECRET>.
 4) В GitHub -> Settings -> Secrets and variables -> Actions добавь SUPABASE_FUNCTION_URL со значением https://<PROJECT_REF>.supabase.co/functions/v1/sync-discord-records и DISCORD_SYNC_SECRET с тем же случайным секретом.
-5) GitHub Actions будет вызывать функцию после синхронизации ленты новостей. Токен бота должен быть также добавлен в GitHub Secret DISCORD_BOT_TOKEN для скачивания новостей в news.json.
+5) Вызывать функцию нужно отдельно доверенным backend/ботом. Она не связана с лентой новостей сайта и не вызывается GitHub Actions. Автоматическая синхронизация новостей временно отключена.
 
 Функция защищена своим x-sync-secret и не принимает вызовы от посетителей сайта. Доступ к записям в браузере ограничен RLS. Чтобы сохранить сообщения в Supabase, SQL-файл должен быть выполнен до первого запуска Edge Function.
 
