@@ -48,7 +48,7 @@ app.innerHTML=`
 document.getElementById('avatar').style.boxShadow=av?'0 0 0 3px #c084fc,0 0 30px #a855f799':'none';
 if(bg){document.getElementById('cover').style.background=({bg_aurora:'radial-gradient(circle at 70% 20%,#67e8f9aa,transparent 32%),linear-gradient(120deg,#092b45,#34205f)',bg_nether:'radial-gradient(circle at 70% 20%,#fb923c88,transparent 32%),linear-gradient(120deg,#4b1010,#160d1d)',bg_end:'radial-gradient(circle at 70% 20%,#c084fcaa,transparent 32%),linear-gradient(120deg,#100b2d,#1d2852)'})[bg.id]||''}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+b.dataset.tab))});
-document.getElementById('saveMc').onclick=async()=>{const nick=document.getElementById('mc').value.trim();if(nick&&!/^[A-Za-z0-9_]{3,16}$/.test(nick)){say('Ник: 3–16 латинских букв, цифр или _');return}const {error}=await sb.from('profiles').update({minecraft_nick:nick||null}).eq('user_id',user.id);say(error?error.message:'Ник сохранён')};
+document.getElementById('saveMc').onclick=async()=>{const nick=document.getElementById('mc').value.trim();if(nick&&!/^[A-Za-z0-9_]{3,16}$/.test(nick)){say('Ник: 3–16 латинских букв, цифр или _');return}const {error}=await sb.rpc('set_my_minecraft_nick',{p_nick:nick||null});say(error?(error.message.includes('minecraft_nick_already_linked')?'Этот Minecraft-ник уже привязан к другому аккаунту':error.message):'Ник сохранён')};
 renderBadges();renderShop('all');renderHistory();
 }
 function renderBadges(){
