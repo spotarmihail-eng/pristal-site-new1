@@ -29,6 +29,17 @@ function shortDate(value) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("ru-RU", {day:"2-digit", month:"short", year:"numeric"}).format(new Date(value));
 }
+function xpProgress(totalXp) {
+  let remaining = Math.max(0, Math.floor(Number(totalXp) || 0));
+  let level = 1;
+  let required = 100;
+  while (remaining >= required) {
+    remaining -= required;
+    level += 1;
+    required = 100 + ((level - 1) * 25);
+  }
+  return { level, current: remaining, required, percent: Math.min(100, (remaining / required) * 100) };
+}
 function setLoggedOut() {
   $("appContent").classList.add("hidden");
   $("authPanel").classList.remove("hidden");
@@ -100,10 +111,10 @@ function renderProfile() {
   $("rubTotal").textContent = money(profile.rub_credited_total);
   $("linkedDate").textContent = shortDate(profile.discord_linked_at);
   const xp = Number(profile.total_xp || 0);
-  const level = Number(profile.level || Math.floor(xp / 100) + 1);
-  $("levelText").textContent = `Уровень ${level}`;
-  $("xpText").textContent = `${xp % 100} / 100 XP · Всего ${xp} XP`;
-  $("xpProgress").style.width = `${xp % 100}%`;
+  const progress = xpProgress(xp);
+  $("levelText").textContent = `Уровень ${progress.level}`;
+  $("xpText").textContent = `${progress.current} / ${progress.required} XP · Всего ${xp} XP`;
+  $("xpProgress").style.width = `${progress.percent}%`;
   const badgeHolder = $("equippedBadge");
   badgeHolder.replaceChildren();
   if (equippedBadge) badgeHolder.append(badgeMarkup(equippedBadge, true));
@@ -138,7 +149,6 @@ function renderProfile() {
 function renderShop() {
   const grid = $("shopGrid"); grid.replaceChildren();
   const list = cosmetics.filter(item => currentCategory === "all" || item.category === currentCategory);
-  if (!list.length) { grid.innerHTML='<div class="empty">В этой категории пока нет предметов.</div>'; return; }
   list.forEach(item => {
     const card = document.createElement("article"); card.className="item-card";
     const preview = document.createElement("div"); preview.className="preview"; preview.style.background=item.preview_css || "linear-gradient(135deg,#4c1d95,#c084fc)";
@@ -158,6 +168,26 @@ function renderShop() {
     }
     actions.append(btn); card.append(preview,title,desc,price,actions); grid.append(card);
   });
+
+  if (currentCategory === "all" || currentCategory === "badge") {
+    allBadges.filter(badge => badge.badge_type === "shop").forEach(badge => {
+      const owned = badges.find(x => x.badge_id === badge.id);
+      const card = document.createElement("article"); card.className="item-card";
+      const preview = document.createElement("div"); preview.className="preview";
+      preview.style.background="linear-gradient(135deg,#31204d,#8b5cf6)";
+      const icon = document.createElement("span"); icon.textContent=badge.icon || "✦"; icon.style.fontSize="54px"; preview.append(icon);
+      const title=document.createElement("h3"); title.textContent=badge.title;
+      const desc=document.createElement("p"); desc.textContent=badge.description;
+      const price=document.createElement("div"); price.className="price"; price.textContent=`${Number(badge.price_prist).toLocaleString("ru-RU")} Prist`;
+      const actions=document.createElement("div"); actions.className="item-actions";
+      const btn=document.createElement("button"); btn.className=`btn ${owned?"":"primary"}`;
+      btn.textContent=owned?"Уже в коллекции":"Купить";
+      btn.disabled=!!owned;
+      if (!owned) btn.addEventListener("click",()=>runRpc("purchase_badge",{p_badge_id:badge.id},"Значок куплен и добавлен в коллекцию."));
+      actions.append(btn); card.append(preview,title,desc,price,actions); grid.append(card);
+    });
+  }
+  if (!grid.children.length) grid.innerHTML='<div class="empty">В этой категории пока нет предметов.</div>';
 }
 function renderBadges() {
   const grid=$("badgesGrid"); grid.replaceChildren();

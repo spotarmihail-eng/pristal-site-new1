@@ -1,2 +1,5 @@
 [functions.sync-discord-records]
 verify_jwt = false
+
+[functions.economy-event]
+verify_jwt = false
