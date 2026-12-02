@@ -1,0 +1,2 @@
+[functions.economy-event]
+verify_jwt = false
