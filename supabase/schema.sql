@@ -321,7 +321,7 @@ alter table public.prist_transactions enable row level security;
 alter table public.ruble_credits enable row level security;
 
 drop policy if exists "Profiles are publicly readable" on public.profiles;
-create policy "Profiles are publicly readable" on public.profiles for select using (true);
+create policy "Users can read own profile" on public.profiles for select to authenticated using (auth.uid()=user_id);
 drop policy if exists "Users can update own display profile" on public.profiles;
 create policy "Users can update own display profile" on public.profiles for update to authenticated
 using (auth.uid()=user_id) with check (auth.uid()=user_id);
@@ -334,7 +334,8 @@ create policy "Own transactions readable" on public.prist_transactions for selec
 create policy "Own ruble credits readable" on public.ruble_credits for select to authenticated using (auth.uid()=user_id);
 
 revoke all on public.user_badges,public.user_inventory,public.profile_equipped,public.prist_transactions,public.ruble_credits from anon,authenticated;
-grant select on public.profiles,public.badge_definitions,public.cosmetics to anon,authenticated;
+grant select on public.profiles to authenticated;
+grant select on public.badge_definitions,public.cosmetics to anon,authenticated;
 grant select on public.user_badges,public.user_inventory,public.profile_equipped,public.prist_transactions,public.ruble_credits to authenticated;
 grant update(username,avatar_url) on public.profiles to authenticated;
 
@@ -344,12 +345,16 @@ revoke all on function public.admin_credit_prist(uuid,bigint,text,text) from pub
 grant execute on function public.admin_credit_prist(uuid,bigint,text,text) to service_role;
 revoke all on function public.admin_credit_rubles(uuid,numeric,text,text) from public,anon,authenticated;
 grant execute on function public.admin_credit_rubles(uuid,numeric,text,text) to service_role;
+revoke all on function public.buy_pristal_cosmetic(text) from public,anon;
 grant execute on function public.buy_pristal_cosmetic(text) to authenticated;
+revoke all on function public.equip_pristal_cosmetic(text) from public,anon;
 grant execute on function public.equip_pristal_cosmetic(text) to authenticated;
+revoke all on function public.sync_my_pristal_badges() from public,anon;
 grant execute on function public.sync_my_pristal_badges() to authenticated;
 revoke all on function public.sync_pristal_time_badges() from public,anon,authenticated;
 grant execute on function public.sync_pristal_time_badges() to service_role;
 revoke update(minecraft_nick) on public.profiles from authenticated;
+revoke all on function public.set_my_minecraft_nick(text) from public,anon;
 grant execute on function public.set_my_minecraft_nick(text) to authenticated;
 
 -- Optional daily job if pg_cron is enabled:
