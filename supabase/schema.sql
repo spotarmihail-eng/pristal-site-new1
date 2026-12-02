@@ -139,8 +139,9 @@ for each row execute procedure public.handle_new_pristal_user();
 
 -- Six-month badge is granted from registration date, never from browser-provided time.
 create or replace function public.sync_pristal_time_badges()
-returns void language sql security definer set search_path=public
-as $$
+returns void language plpgsql security definer set search_path=public
+as $
+begin
   insert into public.user_badges(user_id,badge_code)
   select p.user_id,'confident_user'
   from public.profiles p
@@ -150,6 +151,7 @@ as $$
   using public.profiles p
   where ub.user_id=p.user_id and ub.badge_code='newcomer'
     and p.created_at <= now() - interval '6 months';
+end;
 $;
 
 create or replace function public.sync_my_pristal_badges()
