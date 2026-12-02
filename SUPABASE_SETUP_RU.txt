@@ -52,7 +52,7 @@ https://spotarmihail-eng.github.io/pristal-site-new1/account.html
 ---------------------------------
 - За привязку Discord выдаётся значок «Новичок».
 - Через 6 месяцев после привязки он автоматически заменяется на «Уверенный пользователь» при следующем открытии/обновлении аккаунта.
-- Уровень: 1 уровень за каждые 100 XP. Начисление XP должно идти с доверенного сервера через admin_grant_xp.
+- Уровень: прогрессия в стиле Steam. Для перехода с 1-го уровня нужно 100 XP, со 2-го — 125 XP, с 3-го — 150 XP, далее стоимость каждого уровня увеличивается на 25 XP. Уровень и прогресс вычисляет серверная функция admin_grant_xp.
 - Баланс Prist изменяется через безопасную серверную функцию admin_grant_prist. Покупки аватаров/фонов/значков списывают валюту внутри SQL и не доверяют сумме из браузера.
 - В стартовом магазине есть аватары, фоны и покупаемые значки, включая значок за 500 Prist.
 - Discord message/event/record IDs можно сохранять в таблицу discord_records. Запись в неё разрешена только доверенному серверу/боту.
@@ -101,3 +101,24 @@ https://supabase.com/docs/guides/database/postgres/row-level-security
 5) GitHub Actions будет вызывать функцию после синхронизации ленты новостей. Токен бота должен быть также добавлен в GitHub Secret DISCORD_BOT_TOKEN для скачивания новостей в news.json.
 
 Функция защищена своим x-sync-secret и не принимает вызовы от посетителей сайта. Доступ к записям в браузере ограничен RLS. Чтобы сохранить сообщения в Supabase, SQL-файл должен быть выполнен до первого запуска Edge Function.
+
+10. СЕРВЕРНОЕ НАЧИСЛЕНИЕ XP И PRIST
+-----------------------------------
+Добавлена Supabase Edge Function `economy-event`. Она принимает только серверные запросы с секретом `x-pristal-secret` и поддерживает начисление XP или Prist. Браузер сайта не может самостоятельно начислить себе валюту или опыт.
+
+Развёртывание:
+1) Убедись, что выполнен обновлённый `supabase-setup.sql`.
+2) Выполни `supabase login` и `supabase link --project-ref <PROJECT_REF>`.
+3) Создай длинный случайный секрет и установи его в Supabase: `supabase secrets set PRISTAL_ECONOMY_SECRET=<LONG_RANDOM_SECRET>`. Секрет service_role Supabase также должен быть доступен Edge Function; он не публикуется в frontend.
+4) Разверни: `supabase functions deploy economy-event`.
+5) Minecraft-плагин или доверенный backend отправляет POST на `https://<PROJECT_REF>.supabase.co/functions/v1/economy-event` с заголовками `Content-Type: application/json` и `x-pristal-secret: <LONG_RANDOM_SECRET>`.
+
+Примеры JSON:
+```json
+{"action":"xp","user_id":"SUPABASE_AUTH_UUID","amount":25,"description":"Время на сервере","reference":"minecraft:playtime:UNIQUE_EVENT_ID"}
+{"action":"prist","user_id":"SUPABASE_AUTH_UUID","amount":50,"description":"Награда за событие","reference":"minecraft:event:UNIQUE_EVENT_ID"}
+```
+
+Поле `user_id` — UUID пользователя Supabase Auth из таблицы profiles.id, а не Discord snowflake. Поле `reference` обязательно и должно быть уникальным для каждого игрового события: повторный запрос с тем же reference не начислит награду повторно. Не передавай секрет в клиентский JavaScript.
+
+Начисление рублей намеренно не поддерживается этой функцией. Для реальных денег сначала выбери платёжного провайдера; его webhook должен проверить подпись, статус, сумму и уникальный ID транзакции, а затем вызвать `admin_credit_rubles` с service_role. До этого момента «Всего зачислено» и «Рублей доступно» показывают только реально подтверждённые записи.
