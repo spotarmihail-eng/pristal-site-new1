@@ -722,76 +722,36 @@ document.addEventListener("click",(e)=>{
 })();
 </script>
 
-<script id="pristal-discord-auth">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script id="pristal-supabase-auth">
 (()=>{
-  // ВСТАВЬ СЮДА Application (Client) ID из Discord Developer Portal → OAuth2. Это не секрет.
-  const CLIENT_ID="1562753680674136084";
-  const KEY="pristalUser",STATE_KEY="pristalOauthState";
   const box=document.getElementById("authBox");
-  if(!box)return;
-  const redirect=location.origin+location.pathname.replace(/index\.html$/,"");
-  const say=m=>{if(window.pristalToast)window.pristalToast(m)};
-  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
-  const save=u=>{try{u?localStorage.setItem(KEY,JSON.stringify(u)):localStorage.removeItem(KEY)}catch(e){}};
-  const avatarUrl=u=>/^a\d{1,2}$/.test(u.av||"")?"assets/avatars/"+u.av+".webp":/^[a-z0-9_]+$/i.test(u.avatar||"")
-    ?"https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+".png?size=64"
-    :"https://cdn.discordapp.com/embed/avatars/"+Number((BigInt(u.id)>>22n)%6n)+".png";
-  const logout=()=>{
-    const API=((window.PRISTAL||{}).API||"").replace(/\/+$/,""),s=(()=>{try{return localStorage.getItem("pristalSession")}catch(e){return null}})();
-    if(API&&s)fetch(API+"/api/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+s}}).catch(()=>{});
-    try{localStorage.removeItem("pristalSession")}catch(e){}
-    save(null);
-  };
-  const login=()=>{
-    if(!CLIENT_ID){say("Вход через Discord ещё не настроен: нужен CLIENT_ID");return}
-    const state=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();
-    try{sessionStorage.setItem(STATE_KEY,state)}catch(e){}
-    const p=new URLSearchParams({client_id:CLIENT_ID,response_type:"token",scope:"identify",redirect_uri:redirect,state});
-    location.href="https://discord.com/oauth2/authorize?"+p;
-  };
-  const render=()=>{
-    const u=load();box.replaceChildren();const np=document.getElementById("navProfile");if(np)np.hidden=!(u&&/^\d{5,25}$/.test(u.id));
-    if(u&&/^\d{5,25}$/.test(u.id)){
-      const chip=document.createElement("div");chip.className="auth-chip";
-      const img=new Image();img.alt="";img.src=avatarUrl(u);
-      const name=document.createElement("span");name.textContent=u.name||"Игрок";
-      const out=document.createElement("button");out.type="button";out.className="auth-out";out.textContent="Выйти";
-      out.addEventListener("click",()=>{logout();render();say("Вы вышли из аккаунта")});
-      chip.append(img,name,out);box.append(chip);
+  if(!box||!window.supabase)return;
+  const C=window.PRISTAL||{};
+  const profileUrl=new URL("profile.html",location.href).href;
+  if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY){
+    const b=document.createElement("a");b.className="discord-login";b.href="profile.html";b.textContent="Личный кабинет";box.replaceChildren(b);return;
+  }
+  const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+  const render=async()=>{
+    const {data:{user}}=await sb.auth.getUser();
+    box.replaceChildren();
+    const np=document.getElementById("navProfile");if(np)np.hidden=!user;
+    if(user){
+      const chip=document.createElement("a");chip.className="auth-chip";chip.href="profile.html";
+      const img=new Image();img.alt="";img.src=user.user_metadata?.avatar_url||"https://cdn.discordapp.com/embed/avatars/0.png";
+      const name=document.createElement("span");name.textContent=user.user_metadata?.full_name||user.user_metadata?.name||"Мой профиль";
+      chip.append(img,name);box.append(chip);
     }else{
-      const b=document.createElement("button");b.type="button";b.className="discord-login";b.append("Войти");const lg=document.createElement("span");lg.className="lg";lg.textContent=" через Discord";b.append(lg);
-      b.addEventListener("click",login);box.append(b);
+      const b=document.createElement("button");b.type="button";b.className="discord-login";b.textContent="Войти через Discord";
+      b.addEventListener("click",async()=>{
+        const {error}=await sb.auth.signInWithOAuth({provider:"discord",options:{redirectTo:profileUrl,scopes:"identify"}});
+        if(error&&window.pristalToast)window.pristalToast(error.message);
+      });box.append(b);
     }
   };
-  const finish=async()=>{
-    const q=new URLSearchParams(location.hash.replace(/^#/,"")+"&"+location.search.replace(/^\?/,""));
-    if(!q.has("access_token")&&!q.has("error"))return;
-    let expected=null;
-    try{expected=sessionStorage.getItem(STATE_KEY);sessionStorage.removeItem(STATE_KEY)}catch(e){}
-    history.replaceState(null,"",location.pathname);
-    if(q.get("error")){say("Вход через Discord отменён");return}
-    if(!expected||q.get("state")!==expected){say("Не удалось подтвердить вход. Попробуйте ещё раз");return}
-    try{
-      const API=((window.PRISTAL||{}).API||"").replace(/\/+$/,"");
-      if(API){
-        const r0=await fetch(API+"/api/auth/discord",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_token:q.get("access_token")})});
-        if(!r0.ok)throw new Error(r0.status);
-        const d0=await r0.json(),p=d0.profile;
-        try{localStorage.setItem("pristalSession",d0.token)}catch(e){}
-        save({id:p.id,name:p.nickname,avatar:p.discordAvatar||"",av:p.avatar||""});
-        render();say("Добро пожаловать, "+p.nickname+"!");return;
-      }
-      const r=await fetch("https://discord.com/api/v10/users/@me",{headers:{Authorization:"Bearer "+q.get("access_token")}});
-      if(!r.ok)throw new Error(r.status);
-      const d=await r.json();
-      const name=d.global_name||d.username;
-      let lp=null;try{lp=JSON.parse(localStorage.getItem("pristalLocal"))}catch(e){}
-      if(lp&&lp.id!==String(d.id))lp=null;
-      save({id:String(d.id),name:(lp&&lp.nickname)||name,avatar:d.avatar||"",av:(lp&&lp.av)||""});
-      render();say("Добро пожаловать, "+name+"!");
-    }catch(e){say("Не удалось войти через Discord")}
-  };
-  render();finish();if(new URLSearchParams(location.search).get("login")==="1"&&!load())login();
+  render();sb.auth.onAuthStateChange(()=>render());
 })();
 </script>
 <script>try{localStorage.setItem('pristalSeen:index','1')}catch(e){}</script>
