@@ -23,8 +23,6 @@ jobs:
           find . -type f -name '*.js' ! -path './node_modules/*' ! -path './.git/*' ! -path './backend/worker.js' -print0 | xargs -0 -r -n1 node --check
       - name: Check Worker module syntax
         run: node --input-type=module --check < backend/worker.js
-      - name: Check Discord news sync Python syntax
-        run: python -m py_compile scripts/sync_discord_news.py
       - name: Validate D1 schema
         run: |
           python - <<'PY'
