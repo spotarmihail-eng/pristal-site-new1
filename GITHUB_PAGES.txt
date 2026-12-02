@@ -10,3 +10,20 @@ PRISTAL — GITHUB PAGES
 
 Сайт статический и не содержит секретов.
 Discord Bot/API/база НЕ должны размещаться в GitHub Pages.
+
+
+Discord-новости: автоматическая синхронизация включена в pages.yml и выполняется каждые 10 минут. Для неё нужен GitHub Actions secret DISCORD_BOT_TOKEN; см. README.txt.
+
+
+ЕСЛИ ПРОВЕРКА «Deploy static content to Pages» ПАДАЕТ (красный крестик у коммита)
+  Так называется стандартный шаблон GitHub (файл .github/workflows/static.yml), который создаётся кнопкой «Configure» у Static HTML в
+  Settings -> Pages. Нашего workflow с таким именем в проекте нет: наш — .github/workflows/pages.yml («Deploy Pristal to GitHub Pages»).
+  Если у коммита всего ОДНА проверка и она красная, значит наш pages.yml не запускался: папка .github не попала в репозиторий
+  (она начинается с точки, и при загрузке через веб-интерфейс GitHub её легко пропустить).
+  Что сделать:
+   1. Settings -> Pages -> Build and deployment -> Source: выберите «GitHub Actions».
+   2. В репозитории откройте .github/workflows и УДАЛИТЕ static.yml (два workflow, которые одновременно публикуют Pages, мешают друг другу).
+   3. Проверьте, что в .github/workflows есть pages.yml. Если нет: Add file -> Create new file, имя  .github/workflows/pages.yml
+      и вставьте содержимое pages.yml из этого архива.
+   4. Вкладка Actions -> «Deploy Pristal to GitHub Pages» -> Run workflow. Дождитесь зелёной галочки: ссылка на сайт появится в логе шага Deploy.
+  Если снова красный: откройте упавший запуск, найдите шаг с красным крестиком и посмотрите последние строки его лога.
