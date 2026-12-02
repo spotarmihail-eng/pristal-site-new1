@@ -1,0 +1,2 @@
+[functions.sync-discord-records]
+verify_jwt = false
