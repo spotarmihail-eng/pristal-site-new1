@@ -3,5 +3,8 @@
 // Пока API пустой, сайт работает в ЛОКАЛЬНОМ режиме: профиль и привязка ника хранятся в браузере посетителя, плагин и сервер не нужны.
 window.PRISTAL = {
   API: "",
-  MC_SERVER: "pristal-lobbu.play-mc.fun"
+  MC_SERVER: "pristal-lobbu.play-mc.fun",
+  // Supabase public settings. The anon key is designed for frontend use with RLS enabled.
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: ""
 };
