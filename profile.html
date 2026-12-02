@@ -5,7 +5,7 @@
 <script>
 (async()=>{
 const C=window.PRISTAL||{},app=document.getElementById('app'),nav=document.getElementById('nav'),toastEl=document.getElementById('toast');
-const say=s=>{toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),2600)};
+const say=s=>{toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),2600)};\nconst esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY){app.innerHTML='<section class="card login"><div class="symbol">⚙️</div><h1>Supabase не настроен</h1><p>Заполни SUPABASE_URL и SUPABASE_ANON_KEY в config.js, включи Discord Provider и выполни supabase/schema.sql. Инструкция: supabase/SETUP.md.</p><a class="btn" href="supabase/SETUP.md">Инструкция</a></section>';return}
 const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
 let user,profile,inventory=[],equipped=[],badges=[],catalog=[];
@@ -26,7 +26,7 @@ profile=p.data;inventory=i.data||[];equipped=e.data||[];badges=b.data||[];catalo
 const own=id=>inventory.find(x=>x.cosmetic_id===id),equip=kind=>equipped.find(x=>x.kind===kind)?.cosmetic_id,item=id=>catalog.find(x=>x.id===id);
 function loginView(){nav.innerHTML='';app.innerHTML='<section class="card login"><div class="symbol">✦</div><div class="eyebrow">Pristal player account</div><h1>Твой игровой профиль</h1><p>Войди через Discord, чтобы сохранить уровень, достижения, Prist и украшения на всех устройствах.</p><button class="btn primary" id="loginBtn">Войти через Discord</button></section>';document.getElementById('loginBtn').onclick=login}
 function render(){
-const earned=badges.map(x=>x.badge_definitions).filter(Boolean),pct=Math.min(100,Math.round(profile.xp_in_level/profile.xp_to_next*100)),bg=item(equip('background')),av=item(equip('avatar'));
+const earned=badges.map(x=>x.badge_definitions).filter(Boolean),photo=profile.avatar_url||user.user_metadata.avatar_url||'https://cdn.discordapp.com/embed/avatars/0.png',pct=Math.min(100,Math.round(profile.xp_in_level/profile.xp_to_next*100)),bg=item(equip('background')),av=item(equip('avatar'));
 nav.innerHTML='<a class="btn" href="./">На сайт</a> <button class="btn" id="logout">Выйти</button>';document.getElementById('logout').onclick=logout;
 app.innerHTML=`
 <div class="eyebrow">PRISTAL PLAYER ACCOUNT</div><h1 class="heading">Личный кабинет</h1><p class="muted">Твой профиль, достижения и коллекция украшений.</p>
@@ -52,10 +52,10 @@ renderBadges();renderShop('all');renderHistory();
 }
 function renderBadges(){
 const earned=new Set(badges.map(x=>x.badge_code)),defs=[{code:'newcomer',title:'Новичок',description:'Выдаётся автоматически при первой регистрации через Discord.',icon:'🌱'},{code:'confident_user',title:'Уверенный пользователь',description:'Выдаётся автоматически спустя шесть календарных месяцев после регистрации.',icon:'⭐'}];
-document.getElementById('badgegrid').innerHTML=defs.map(b=>'<article class="badgecard '+(earned.has(b.code)?'earned':'locked')+'"><div class="preview">'+b.icon+'</div><h3>'+b.title+'</h3><p>'+b.description+'</p><p style="margin-top:8px">'+(earned.has(b.code)?'Получен':'Пока не получен')+'</p></article>').join('')+catalog.filter(x=>x.kind==='badge').map(x=>'<article class="badgecard '+(own(x.id)?'earned':'locked')+'"><div class="preview">'+x.preview+'</div><h3>'+x.title+'</h3><p>'+x.description+'</p><p style="margin-top:8px">'+(own(x.id)?'Куплен за '+own(x.id).price_paid+' Prist':'Магазин · '+x.price_prist+' Prist')+'</p></article>').join('');
+document.getElementById('badgegrid').innerHTML=defs.map(b=>'<article class="badgecard '+(earned.has(b.code)?'earned':'locked')+'"><div class="preview">'+b.icon+'</div><h3>'+b.title+'</h3><p>'+b.description+'</p><p style="margin-top:8px">'+(earned.has(b.code)?'Получен':'Пока не получен')+'</p></article>').join('')+catalog.filter(x=>x.kind==='badge').map(x=>'<article class="badgecard '+(own(x.id)?'earned':'locked')+'"><div class="preview">'+esc(x.preview)+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description)+'</p><p style="margin-top:8px">'+(own(x.id)?'Куплен за '+own(x.id).price_paid+' Prist':'Магазин · '+x.price_prist+' Prist')+'</p></article>').join('');
 }
 function renderShop(filter){
-const grid=document.getElementById('shopgrid');grid.innerHTML=catalog.filter(x=>filter==='all'||x.kind===filter).map(x=>{const has=own(x.id),on=equip(x.kind)===x.id;return '<article class="item"><div class="preview">'+x.preview+'</div><h3>'+x.title+'</h3><p>'+x.description+'</p><div class="itemfoot"><span class="price">✦ '+Number(x.price_prist).toLocaleString('ru-RU')+' Prist</span>'+(has?'<button class="btn" data-equip="'+x.id+'" '+(on?'disabled':'')+'>'+(on?'Надето':'Надеть')+'</button>':'<button class="btn primary" data-buy="'+x.id+'">Купить</button>')+'</div></article>'}).join('')||'<p class="muted">В этой категории пока пусто.</p>';
+const grid=document.getElementById('shopgrid');grid.innerHTML=catalog.filter(x=>filter==='all'||x.kind===filter).map(x=>{const has=own(x.id),on=equip(x.kind)===x.id;return '<article class="item"><div class="preview">'+esc(x.preview)+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.description)+'</p><div class="itemfoot"><span class="price">✦ '+Number(x.price_prist).toLocaleString('ru-RU')+' Prist</span>'+(has?'<button class="btn" data-equip="'+x.id+'" '+(on?'disabled':'')+'>'+(on?'Надето':'Надеть')+'</button>':'<button class="btn primary" data-buy="'+x.id+'">Купить</button>')+'</div></article>'}).join('')||'<p class="muted">В этой категории пока пусто.</p>';
 grid.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>purchase(b.dataset.buy));grid.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>wear(b.dataset.equip));
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderShop(b.dataset.filter)});
 }
