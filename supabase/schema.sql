@@ -298,3 +298,32 @@ grant execute on function public.sync_pristal_time_badges() to service_role;
 
 -- Optional: schedule this with pg_cron if enabled on your Supabase plan.
 -- select cron.schedule('pristal-time-badges-daily','15 3 * * *','select public.sync_pristal_time_badges()');
+
+-- Idempotency for all wallet/XP ledger events.
+create unique index if not exists prist_transactions_event_unique
+on public.prist_transactions(user_id,reason,reference)
+where reference is not null;
+
+-- Trusted server-side Prist credit (rewards, verified top-ups or staff grants).
+create or replace function public.admin_credit_prist(p_user_id uuid,p_amount bigint,p_external_reference text,p_note text default 'server credit')
+returns jsonb language plpgsql security definer set search_path=public
+as $$
+declare new_balance bigint;
+begin
+  if p_amount <= 0 or p_amount > 100000000 or p_external_reference is null or length(p_external_reference)>160 then
+    raise exception 'invalid_prist_credit';
+  end if;
+  if exists(select 1 from public.prist_transactions where user_id=p_user_id and reason='admin_credit' and reference=p_external_reference) then
+    select prist_balance into new_balance from public.profiles where user_id=p_user_id;
+    return jsonb_build_object('ok',true,'duplicate',true,'balance',new_balance);
+  end if;
+  update public.profiles set prist_balance=prist_balance+p_amount
+  where user_id=p_user_id returning prist_balance into new_balance;
+  if new_balance is null then raise exception 'profile_not_found'; end if;
+  insert into public.prist_transactions(user_id,amount,balance_after,reason,reference)
+  values(p_user_id,p_amount,new_balance,'admin_credit',p_external_reference);
+  return jsonb_build_object('ok',true,'balance',new_balance);
+end;
+$$;
+revoke all on function public.admin_credit_prist(uuid,bigint,text,text) from public,anon,authenticated;
+grant execute on function public.admin_credit_prist(uuid,bigint,text,text) to service_role;
