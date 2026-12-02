@@ -57,9 +57,9 @@ insert into public.cosmetics(id,kind,title,description,preview,price_prist,sort_
  ('bg_aurora','background','Северное сияние','Переливающийся фон профиля.','🌈',350,40),
  ('bg_nether','background','Незер','Атмосферный фон в стиле Незера.','🔥',500,50),
  ('bg_end','background','Край','Космический фон с атмосферой Края.','🌠',750,60),
- ('badge_spark','badge','Искра','Значок из магазина. Куплен пользователем за 150 Prist.','✨',150,70),
- ('badge_veteran','badge','Ветеран','Значок из магазина. Куплен пользователем за 500 Prist.','🛡️',500,80),
- ('badge_legend','badge','Легенда','Значок из магазина. Куплен пользователем за 1200 Prist.','🏆',1200,90)
+ ('badge_spark','badge','Искра','Значок из магазина. Можно приобрести за 150 Prist.','✨',150,70),
+ ('badge_veteran','badge','Ветеран','Значок из магазина. Можно приобрести за 500 Prist.','🛡️',500,80),
+ ('badge_legend','badge','Легенда','Значок из магазина. Можно приобрести за 1200 Prist.','🏆',1200,90)
 on conflict (id) do update set kind=excluded.kind,title=excluded.title,description=excluded.description,preview=excluded.preview,price_prist=excluded.price_prist,sort_order=excluded.sort_order;
 
 create table if not exists public.user_inventory (
@@ -146,7 +146,11 @@ as $$
   from public.profiles p
   where p.created_at <= now() - interval '6 months'
   on conflict do nothing;
-$$;
+  delete from public.user_badges ub
+  using public.profiles p
+  where ub.user_id=p.user_id and ub.badge_code='newcomer'
+    and p.created_at <= now() - interval '6 months';
+$;
 
 create or replace function public.sync_my_pristal_badges()
 returns void language plpgsql security definer set search_path=public,auth
@@ -158,8 +162,11 @@ begin
   from public.profiles p
   where p.user_id=auth.uid() and p.created_at <= now() - interval '6 months'
   on conflict do nothing;
+  delete from public.user_badges
+  where user_id=auth.uid() and badge_code='newcomer'
+    and exists(select 1 from public.profiles where user_id=auth.uid() and created_at <= now() - interval '6 months');
 end;
-$$;
+$;
 
 -- Steam-like progression: the XP cost of each next level grows gradually.
 -- This function can only be executed by a trusted server/service_role.
