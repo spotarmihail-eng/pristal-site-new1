@@ -336,3 +336,29 @@ end;
 $$;
 revoke all on function public.admin_credit_prist(uuid,bigint,text,text) from public,anon,authenticated;
 grant execute on function public.admin_credit_prist(uuid,bigint,text,text) to service_role;
+
+-- Keep Minecraft nicknames unique across accounts, matching the old profile's simple-link mode.
+create unique index if not exists profiles_minecraft_nick_unique
+on public.profiles(lower(minecraft_nick))
+where minecraft_nick is not null;
+
+create or replace function public.set_my_minecraft_nick(p_nick text)
+returns jsonb language plpgsql security definer set search_path=public,auth
+as $pristal$
+declare clean_nick text;
+begin
+  if auth.uid() is null then raise exception 'not_authenticated'; end if;
+  clean_nick := nullif(trim(coalesce(p_nick,'')),'');
+  if clean_nick is not null and clean_nick !~ '^[A-Za-z0-9_]{3,16}$' then
+    raise exception 'invalid_minecraft_nick';
+  end if;
+  update public.profiles set minecraft_nick=clean_nick where user_id=auth.uid();
+  return jsonb_build_object('ok',true,'minecraft_nick',clean_nick);
+exception when unique_violation then
+  raise exception 'minecraft_nick_already_linked';
+end;
+$pristal$;
+
+revoke update(minecraft_nick) on public.profiles from authenticated;
+grant update(username,avatar_url) on public.profiles to authenticated;
+grant execute on function public.set_my_minecraft_nick(text) to authenticated;
