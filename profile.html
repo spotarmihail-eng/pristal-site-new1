@@ -6,7 +6,7 @@
 (async()=>{
 const C=window.PRISTAL||{},app=document.getElementById('app'),nav=document.getElementById('nav'),toastEl=document.getElementById('toast');
 const say=s=>{toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),2600)};
-const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY){app.innerHTML='<section class="card login"><div class="symbol">⚙️</div><h1>Supabase не настроен</h1><p>Заполни SUPABASE_URL и SUPABASE_ANON_KEY в config.js, включи Discord Provider и выполни supabase/schema.sql. Инструкция: supabase/SETUP.md.</p><a class="btn" href="supabase/SETUP.md">Инструкция</a></section>';return}
 const sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
 let user,profile,inventory=[],equipped=[],badges=[],catalog=[];
